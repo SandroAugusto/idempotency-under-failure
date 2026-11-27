@@ -9,8 +9,11 @@
  * used to deduplicate.
  *
  * With `honourKeys`, a repeated `idempotencyKey` returns the original charge
- * instead of creating one, as real providers do. Without it, keys are recorded
- * and ignored. `respondDelayMs` delays the answer **after** the charge is
+ * instead of creating one, as real providers do; a key repeated with a different
+ * amount or reference is refused with `422 { error: 'key_reused' }` and charges
+ * nothing. Keys are kept forever, a stronger retention than any real provider
+ * offers (README, "F's guarantee has conditions"). Without `honourKeys`, keys are
+ * recorded and ignored. `respondDelayMs` delays the answer **after** the charge is
  * committed: the case where the provider charged and the caller timed out.
  */
 
@@ -57,6 +60,8 @@ export async function resetPspSchema(pool: pg.Pool): Promise<void> {
     -- Only used when keys are honoured.
     CREATE TABLE psp.idempotency (
       key text PRIMARY KEY,
+      reference text NOT NULL,
+      amount bigint NOT NULL,
       charge_id bigint REFERENCES psp.charges (id)
     );
   `);
@@ -115,6 +120,10 @@ export function createPspServer(options: PspOptions): Server {
           sendJson(response, 400, { error: error.message });
           return;
         }
+        if (error instanceof KeyReusedError) {
+          sendJson(response, 422, { error: 'key_reused' });
+          return;
+        }
         sendJson(response, 500, { error: 'internal' });
       }
     })();
@@ -138,15 +147,24 @@ async function charge(
     // A concurrent insert of the same key waits here until the first transaction
     // ends, then conflicts: the second request sees the first one's charge.
     const claimed = await client.query(
-      'INSERT INTO psp.idempotency (key) VALUES ($1) ON CONFLICT (key) DO NOTHING RETURNING key',
-      [key],
+      `INSERT INTO psp.idempotency (key, reference, amount) VALUES ($1, $2, $3)
+       ON CONFLICT (key) DO NOTHING RETURNING key`,
+      [key, reference, amount],
     );
     if (claimed.rowCount === 0) {
-      const { rows } = await client.query<{ id: string }>(
-        'SELECT charge_id AS id FROM psp.idempotency WHERE key = $1',
+      const { rows } = await client.query<{ id: string; reference: string; amount: string }>(
+        'SELECT charge_id AS id, reference, amount FROM psp.idempotency WHERE key = $1',
         [key],
       );
       await client.query('COMMIT');
+      const original = rows[0];
+      if (
+        original === undefined ||
+        original.reference !== reference ||
+        Number(original.amount) !== amount
+      ) {
+        throw new KeyReusedError();
+      }
       return firstId(rows);
     }
     const { rows } = await client.query<{ id: string }>(
@@ -163,6 +181,11 @@ async function charge(
   } finally {
     client.release();
   }
+}
+
+/** A forwarded key repeated with a different payload. */
+class KeyReusedError extends Error {
+  override readonly name = 'KeyReusedError';
 }
 
 function firstId(rows: readonly { id: string | null }[]): string {

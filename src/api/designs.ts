@@ -46,6 +46,14 @@ export class ProviderError extends Error {
   override readonly name = 'ProviderError';
 }
 
+/**
+ * The provider refused the call because the forwarded key belongs to a different
+ * payment: definitely no new charge. Only design F forwards keys.
+ */
+export class ProviderKeyReusedError extends Error {
+  override readonly name = 'ProviderKeyReusedError';
+}
+
 export interface DesignContext {
   readonly pool: pg.Pool;
   readonly crash: Crash;
@@ -219,12 +227,14 @@ async function checkThenInsert({ pool, crash, charge }: DesignContext, request: 
  * C (and F with `forwardKey`): reserve the key with a unique constraint, in its
  * own committed statement, then charge, then record. A pending reservation blocks
  * other attempts (409) until its lease expires; then one attempt may take it over.
- * A provider failure releases the reservation so the client can retry.
+ * A provider failure expires the lease at once, so the client can retry right
+ * away, but keeps the row: the key stays bound to its payload, and a reuse with a
+ * different payload is refused (422) even after an ambiguous failure.
  *
  * Every takeover increments the reservation's generation, and completing or
- * releasing it requires the generation the holder got. A holder whose lease
+ * expiring it requires the generation the holder got. A holder whose lease
  * expired while it was still working therefore cannot overwrite the new holder's
- * result or delete its reservation (fencing). Fencing protects the record, not
+ * result or release its reservation (fencing). Fencing protects the record, not
  * the provider: in C both holders may already have charged. Only F, by forwarding
  * the key, lets the provider collapse them into one charge.
  */
@@ -255,7 +265,7 @@ async function reserveFirst(
       ).rows,
     );
     if (row === undefined) {
-      // Released between our insert and this read (provider failure): ask the client to retry.
+      // Rows are never deleted, so the conflicting row is there; defensive only.
       return inProgress;
     }
     if (!samePayload(row, request)) {
@@ -285,12 +295,13 @@ async function reserveFirst(
   try {
     chargeId = await charge(request, forwardKey);
   } catch (error) {
-    if (error instanceof ProviderError) {
+    if (error instanceof ProviderError || error instanceof ProviderKeyReusedError) {
       await pool.query(
-        `DELETE FROM api.payments WHERE id = $1 AND generation = $2 AND status = 'pending'`,
+        `UPDATE api.payments SET locked_until = clock_timestamp()
+         WHERE id = $1 AND generation = $2 AND status = 'pending'`,
         [id, generation],
       );
-      return providerFailed;
+      return error instanceof ProviderKeyReusedError ? keyReused : providerFailed;
     }
     throw error;
   }

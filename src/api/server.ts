@@ -18,7 +18,7 @@ import type pg from 'pg';
 import { CrashError } from '../faults.ts';
 import type { Crash } from '../faults.ts';
 import { BadRequestError, amountField, readJsonObject, sendJson, textField } from '../http.ts';
-import { ProviderError, handlePayment } from './designs.ts';
+import { ProviderError, ProviderKeyReusedError, handlePayment } from './designs.ts';
 import type { Design, DesignContext, PaymentRequest } from './designs.ts';
 
 export interface ApiOptions {
@@ -57,8 +57,7 @@ export function createApiServer(options: ApiOptions): Server {
           sendJson(response, 404, { error: 'not_found' });
           return;
         }
-        const header = request.headers['idempotency-key'];
-        const key = typeof header === 'string' && header !== '' ? header : null;
+        const key = idempotencyKey(request.headers['idempotency-key']);
         if (key === null && options.design !== 'A') {
           throw new BadRequestError('Idempotency-Key header is required');
         }
@@ -116,6 +115,9 @@ async function chargeProvider(
     // Read the body before judging the status: it is part of the same exchange,
     // and the timeout above covers it too.
     const text = await response.text();
+    if (response.status === 422) {
+      throw new ProviderKeyReusedError('provider refused a key reused with another payload');
+    }
     if (response.status !== 201) {
       throw new ProviderError(`provider answered ${String(response.status)}`);
     }
@@ -127,9 +129,29 @@ async function chargeProvider(
     }
     return chargeId;
   } catch (error) {
-    if (error instanceof ProviderError) {
+    if (error instanceof ProviderError || error instanceof ProviderKeyReusedError) {
       throw error;
     }
     throw new ProviderError(`provider call failed: ${String(error)}`);
   }
+}
+
+/** Longest accepted `Idempotency-Key`, the same limit the provider applies to forwarded keys. */
+export const MAX_KEY_LENGTH = 200;
+
+/**
+ * The key contract, one for every design: absent or empty means no key; anything
+ * else must be 1 to {@link MAX_KEY_LENGTH} characters, so that a key accepted here
+ * is also accepted by the provider when design F forwards it.
+ */
+function idempotencyKey(header: string | string[] | undefined): string | null {
+  if (header === undefined || header === '') {
+    return null;
+  }
+  if (typeof header !== 'string' || header.length > MAX_KEY_LENGTH) {
+    throw new BadRequestError(
+      `Idempotency-Key must be a single value of at most ${String(MAX_KEY_LENGTH)} characters`,
+    );
+  }
+  return header;
 }
