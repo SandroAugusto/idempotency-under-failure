@@ -22,14 +22,23 @@ told to honour idempotency keys, like real providers do, or to ignore them.
 
 **Phase 1 — HTTP and Postgres.** The API charges the provider directly. Designs:
 
-| Id  | Design                                                         |
-| --- | -------------------------------------------------------------- |
-| A   | No idempotency key (baseline)                                  |
-| B   | Check-then-insert: look the key up, charge, then record it     |
-| C   | Reserve first: insert the key (unique constraint), then charge |
-| D   | Row lock: `SELECT … FOR UPDATE` on the key for the whole call  |
-| E   | Advisory lock on the key's hash for the whole call             |
-| F   | C, plus the key forwarded to the provider                      |
+| Id  | Design                                                                                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | No idempotency key (baseline)                                                                                                           |
+| B   | Check-then-insert: look the key up, charge, then record it                                                                              |
+| C   | Reserve first: insert the key (unique constraint), then charge; an expired reservation can be taken over, fenced by a generation number |
+| D   | Transactional insert: insert the key, charge, record and commit in one transaction                                                      |
+| E   | Advisory lock on the key's hash for the whole call                                                                                      |
+| F   | C, plus the key forwarded to the provider                                                                                               |
+
+Every keyed design (B–F) refuses a key reused with a different amount or
+reference (422): a key identifies one payment. C and F keep that binding after
+an ambiguous provider failure (the reservation's lease is expired, not deleted),
+and the provider fake refuses a forwarded key with another payload, as real
+providers do. B, D and E keep no record of an attempt whose provider call
+failed, so for them the binding lasts only from the first recorded result. The
+experiment itself always sends the same payload for every attempt of a logical
+request, so the measured rates do not depend on this.
 
 **Phase 2 — Kafka.** The API records the request and a consumer charges the
 provider. Designs: dual write (commit, then publish) versus transactional outbox;
@@ -45,9 +54,23 @@ rebalance during processing. Network faults go through
 [Toxiproxy](https://github.com/Shopify/toxiproxy); crash points are explicit in
 the code and selected by configuration, so every run can be reproduced.
 
-**Also measured.** Requests left stranded (no answer, no charge, or a charge with
-no record), retries answered with a different response than the original, and
-latency (p50, p99), which some designs pay for the guarantee.
+**Metrics, defined before any run.** Every rate is over **all** logical
+requests of a run, including those that ended with no charge at all.
+
+- **Safety:** share of requests with more than one provider charge.
+- **Liveness:** share of requests with no `201` by the end of the client's retry
+  budget (stranded), split by whether they were charged (0 or 1 charges).
+- **Ledger consistency:** recorded payments whose charge id is missing from the
+  provider's ledger or belongs to another request, and provider charges that no
+  recorded payment points to (orphans).
+- **Replay consistency:** retries answered `201` with a different payment or
+  charge id than an earlier `201` for the same request.
+- **Latency** (p50, p99) of the first `201` per request, which some designs pay
+  for the guarantee.
+
+The client's retry policy (attempts, backoff, timeout) and the provider's key
+retention (forever, in the fake) are stated with each run, since every rate
+depends on them.
 
 ## Predictions, recorded before any result
 
@@ -79,6 +102,40 @@ Confidence: **certain** (follows from the design), **likely**, or **guess**.
    checks it with the transactional consumer next to the plain one._
 9. Deduplication in the consumer's Postgres transaction, plus the key forwarded
    to the provider, gives exactly one charge under every phase 2 fault. _Likely._
+
+## Findings so far
+
+Recorded as they turn up, before the full runs.
+
+- **`FOR UPDATE` is redundant in design D.** D was first written with the usual
+  `SELECT … FOR UPDATE` on the key row. Removing it changed no test: a second
+  transaction already blocks on its `INSERT … ON CONFLICT`, waiting on the unique
+  index for the first transaction's uncommitted row. The lock that serialises D
+  is the insert, not the select.
+- **The mechanism tests (`tests/integration/designs.test.ts`) match predictions
+  1–5 so far**, at the level of single deterministic faults; how often each
+  failure happens under random faults is for the fault runner. They also show
+  what prediction 4 got wrong: D and E do **not** behave like C under a crash.
+  C's reservation is committed on its own, so a crash after charging strands the
+  request (or charges twice once the reservation expires); D's and E's state dies
+  with the transaction, so the retry charges again at once.
+
+- **A lease is not only a crash-recovery tool; it is also a second source of
+  duplicates.** In C, if the provider is slower than the reservation lease, a
+  retry takes the reservation over while the first attempt is still charging,
+  and both charge. Fencing (a generation number checked on completion and
+  release) keeps the stale attempt from overwriting the new holder's result or
+  deleting its reservation, which an earlier version did. It cannot undo the
+  second charge: the provider has already accepted both. That needs F.
+- **F's guarantee has conditions.** The provider fake keeps idempotency keys
+  forever. With a real provider, at most one charge per key holds only while the
+  provider retains the key and the client keeps the key stable across retries;
+  exactly one also requires that some attempt eventually gets through. With no
+  reservation expiry, F strands a request after a crash just as C does.
+- **"Whether the provider charged" is unknown for longer than it looks.** `fetch`
+  resolves when the headers arrive, so a response cut off mid-body, or a body
+  that is not a charge, must be treated like a timeout. An earlier version turned
+  both into a 500.
 
 ## Running
 
