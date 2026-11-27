@@ -7,6 +7,9 @@
  * - **key**: the client's `Idempotency-Key`, one per logical request.
  * - **reference**: the logical request id, passed to the provider for counting
  *   only (see src/psp/server.ts); no design deduplicates on it.
+ * - **payload identity**: a key belongs to one payment. A request that reuses a
+ *   key with a different amount or reference is refused (422) by every keyed
+ *   design, before anything is reserved or charged.
  * - **crash points**: src/faults.ts. A crash inside an open transaction discards
  *   it, as a killed process's connection would.
  */
@@ -35,6 +38,7 @@ export type Outcome =
       readonly replayed: boolean;
     }
   | { readonly status: 409; readonly body: { readonly error: 'in_progress' } }
+  | { readonly status: 422; readonly body: { readonly error: 'key_reused' } }
   | { readonly status: 502; readonly body: { readonly error: 'provider_failed' } };
 
 /** The provider call failed or timed out; whether it charged is unknown. */
@@ -77,6 +81,9 @@ export async function resetApiSchema(pool: pg.Pool, design: Design): Promise<voi
       status text NOT NULL CHECK (status IN ('pending', 'completed')),
       charge_id text,
       locked_until timestamptz,
+      -- Designs C and F: incremented on every takeover. Only the holder of the
+      -- current generation may complete or release the reservation (fencing).
+      generation integer NOT NULL DEFAULT 1,
       created_at timestamptz NOT NULL DEFAULT clock_timestamp()
     );
     ${keyIndex}
@@ -96,7 +103,7 @@ export function handlePayment(
     case 'C':
       return reserveFirst(context, withKey(request), false);
     case 'D':
-      return rowLock(context, withKey(request));
+      return transactionalInsert(context, withKey(request));
     case 'E':
       return advisoryLock(context, withKey(request));
     case 'F':
@@ -119,13 +126,30 @@ const completed = (paymentId: string, chargeId: string, replayed: boolean): Outc
   replayed,
 });
 const inProgress: Outcome = { status: 409, body: { error: 'in_progress' } };
+const keyReused: Outcome = { status: 422, body: { error: 'key_reused' } };
 const providerFailed: Outcome = { status: 502, body: { error: 'provider_failed' } };
 
-interface Row {
+/** A stored payment row as the designs read it. `amount` comes back from `bigint` as text. */
+interface PaymentRow {
   id: string;
+  reference: string;
+  amount: string;
   status: 'pending' | 'completed';
   charge_id: string | null;
-  expired: boolean;
+}
+
+const ROW_COLUMNS = 'id, reference, amount, status, charge_id';
+
+/** Whether a stored row belongs to the same payment as `request`. */
+function samePayload(row: PaymentRow, request: PaymentRequest): boolean {
+  return row.reference === request.reference && Number(row.amount) === request.amount;
+}
+
+/** The answer a recorded row gives to a repeated request, or `undefined` if not completed. */
+function replayOf(row: PaymentRow): Outcome | undefined {
+  return row.status === 'completed' && row.charge_id !== null
+    ? completed(row.id, row.charge_id, true)
+    : undefined;
 }
 
 function single<T>(rows: readonly T[]): T | undefined {
@@ -163,15 +187,15 @@ async function noKey({ pool, crash, charge }: DesignContext, request: PaymentReq
 async function checkThenInsert({ pool, crash, charge }: DesignContext, request: KeyedRequest) {
   const existing = single(
     (
-      await pool.query<{ id: string; charge_id: string }>(
-        `SELECT id, charge_id FROM api.payments
+      await pool.query<PaymentRow>(
+        `SELECT ${ROW_COLUMNS} FROM api.payments
          WHERE idempotency_key = $1 AND status = 'completed' ORDER BY id LIMIT 1`,
         [request.key],
       )
     ).rows,
   );
   if (existing !== undefined) {
-    return completed(existing.id, existing.charge_id, true);
+    return samePayload(existing, request) ? (replayOf(existing) ?? inProgress) : keyReused;
   }
   crash('after_reserve');
   let chargeId: string;
@@ -193,9 +217,16 @@ async function checkThenInsert({ pool, crash, charge }: DesignContext, request: 
 
 /**
  * C (and F with `forwardKey`): reserve the key with a unique constraint, in its
- * own committed statement, then charge, then record. A reservation that is still
- * pending blocks other attempts (409) until it expires; a provider failure
- * releases it so the client can retry.
+ * own committed statement, then charge, then record. A pending reservation blocks
+ * other attempts (409) until its lease expires; then one attempt may take it over.
+ * A provider failure releases the reservation so the client can retry.
+ *
+ * Every takeover increments the reservation's generation, and completing or
+ * releasing it requires the generation the holder got. A holder whose lease
+ * expired while it was still working therefore cannot overwrite the new holder's
+ * result or delete its reservation (fencing). Fencing protects the record, not
+ * the provider: in C both holders may already have charged. Only F, by forwarding
+ * the key, lets the provider collapse them into one charge.
  */
 async function reserveFirst(
   { pool, crash, charge, reservationTtlMs }: DesignContext,
@@ -206,18 +237,18 @@ async function reserveFirst(
     reservationTtlMs === null
       ? "'infinity'::timestamptz"
       : `clock_timestamp() + make_interval(secs => ${String(reservationTtlMs / 1000)})`;
-  const reserved = await pool.query<{ id: string }>(
+  const reserved = await pool.query<{ id: string; generation: number }>(
     `INSERT INTO api.payments (idempotency_key, reference, amount, status, locked_until)
      VALUES ($1, $2, $3, 'pending', ${lockedUntil})
-     ON CONFLICT (idempotency_key) DO NOTHING RETURNING id`,
+     ON CONFLICT (idempotency_key) DO NOTHING RETURNING id, generation`,
     [request.key, request.reference, request.amount],
   );
-  let id = single(reserved.rows)?.id;
-  if (id === undefined) {
+  let held = single(reserved.rows);
+  if (held === undefined) {
     const row = single(
       (
-        await pool.query<Row>(
-          `SELECT id, status, charge_id, locked_until <= clock_timestamp() AS expired
+        await pool.query<PaymentRow & { expired: boolean }>(
+          `SELECT ${ROW_COLUMNS}, locked_until <= clock_timestamp() AS expired
            FROM api.payments WHERE idempotency_key = $1`,
           [request.key],
         )
@@ -227,67 +258,88 @@ async function reserveFirst(
       // Released between our insert and this read (provider failure): ask the client to retry.
       return inProgress;
     }
-    if (row.status === 'completed' && row.charge_id !== null) {
-      return completed(row.id, row.charge_id, true);
+    if (!samePayload(row, request)) {
+      return keyReused;
+    }
+    const replay = replayOf(row);
+    if (replay !== undefined) {
+      return replay;
     }
     if (!row.expired) {
       return inProgress;
     }
-    const takenOver = await pool.query<{ id: string }>(
-      `UPDATE api.payments SET locked_until = ${lockedUntil}
-       WHERE id = $1 AND status = 'pending' AND locked_until <= clock_timestamp() RETURNING id`,
+    const takenOver = await pool.query<{ id: string; generation: number }>(
+      `UPDATE api.payments SET locked_until = ${lockedUntil}, generation = generation + 1
+       WHERE id = $1 AND status = 'pending' AND locked_until <= clock_timestamp()
+       RETURNING id, generation`,
       [row.id],
     );
-    id = single(takenOver.rows)?.id;
-    if (id === undefined) {
+    held = single(takenOver.rows);
+    if (held === undefined) {
       return inProgress;
     }
   }
+  const { id, generation } = held;
   crash('after_reserve');
   let chargeId: string;
   try {
     chargeId = await charge(request, forwardKey);
   } catch (error) {
     if (error instanceof ProviderError) {
-      await pool.query(`DELETE FROM api.payments WHERE id = $1 AND status = 'pending'`, [id]);
+      await pool.query(
+        `DELETE FROM api.payments WHERE id = $1 AND generation = $2 AND status = 'pending'`,
+        [id, generation],
+      );
       return providerFailed;
     }
     throw error;
   }
   crash('after_charge');
-  await pool.query(
-    `UPDATE api.payments SET status = 'completed', charge_id = $2, locked_until = NULL
-     WHERE id = $1`,
-    [id, chargeId],
+  const recorded = await pool.query(
+    `UPDATE api.payments SET status = 'completed', charge_id = $3, locked_until = NULL
+     WHERE id = $1 AND generation = $2 AND status = 'pending'`,
+    [id, generation, chargeId],
   );
+  if (recorded.rowCount === 0) {
+    // Our lease expired and someone else holds (or completed) the reservation.
+    // Answer with what is recorded, never with our own unrecorded charge.
+    const row = single(
+      (await pool.query<PaymentRow>(`SELECT ${ROW_COLUMNS} FROM api.payments WHERE id = $1`, [id]))
+        .rows,
+    );
+    return (row === undefined ? undefined : replayOf(row)) ?? inProgress;
+  }
   crash('after_record');
   return completed(id, chargeId, false);
 }
 
 /**
- * D: one transaction around everything: insert the key row, charge, record, commit.
- * Concurrent attempts wait for the whole provider call, and a crash rolls the
- * reservation back with the transaction.
+ * D: transactional insert. One transaction around everything: insert the key
+ * row, charge, record, commit. Concurrent attempts wait for the whole provider
+ * call, and a crash rolls the reservation back with the transaction.
  *
  * What makes them wait is the uncommitted insert itself: a second
  * `INSERT … ON CONFLICT` on the same key blocks on the unique index until the
  * first transaction ends. A `SELECT … FOR UPDATE` on the row, the usual way to
- * write this pattern, adds nothing here: removing it changes no test (README,
+ * write this pattern, adds nothing here: removing it changed no test (README,
  * "Findings so far").
  */
-async function rowLock(context: DesignContext, request: KeyedRequest): Promise<Outcome> {
+async function transactionalInsert(
+  context: DesignContext,
+  request: KeyedRequest,
+): Promise<Outcome> {
   return inTransaction(
     context.pool,
     async (client) => {
       await client.query(
         `INSERT INTO api.payments (idempotency_key, reference, amount, status)
-       VALUES ($1, $2, $3, 'pending') ON CONFLICT (idempotency_key) DO NOTHING`,
+         VALUES ($1, $2, $3, 'pending') ON CONFLICT (idempotency_key) DO NOTHING`,
         [request.key, request.reference, request.amount],
       );
       const row = single(
         (
-          await client.query<{ id: string; status: string; charge_id: string | null }>(
-            'SELECT id, status, charge_id FROM api.payments WHERE idempotency_key = $1',
+          await client.query<PaymentRow>(
+            `SELECT ${ROW_COLUMNS} FROM api.payments WHERE idempotency_key = $1`,
             [request.key],
           )
         ).rows,
@@ -295,8 +347,12 @@ async function rowLock(context: DesignContext, request: KeyedRequest): Promise<O
       if (row === undefined) {
         throw new Error('expected the key row');
       }
-      if (row.status === 'completed' && row.charge_id !== null) {
-        return { outcome: completed(row.id, row.charge_id, true), commit: true };
+      if (!samePayload(row, request)) {
+        return { outcome: keyReused, commit: false };
+      }
+      const replay = replayOf(row);
+      if (replay !== undefined) {
+        return { outcome: replay, commit: true };
       }
       context.crash('after_reserve');
       let chargeId: string;
@@ -329,15 +385,18 @@ async function advisoryLock(context: DesignContext, request: KeyedRequest): Prom
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [request.key]);
       const row = single(
         (
-          await client.query<{ id: string; charge_id: string }>(
-            `SELECT id, charge_id FROM api.payments
-           WHERE idempotency_key = $1 AND status = 'completed' ORDER BY id LIMIT 1`,
+          await client.query<PaymentRow>(
+            `SELECT ${ROW_COLUMNS} FROM api.payments
+             WHERE idempotency_key = $1 AND status = 'completed' ORDER BY id LIMIT 1`,
             [request.key],
           )
         ).rows,
       );
       if (row !== undefined) {
-        return { outcome: completed(row.id, row.charge_id, true), commit: true };
+        return {
+          outcome: samePayload(row, request) ? (replayOf(row) ?? inProgress) : keyReused,
+          commit: true,
+        };
       }
       context.crash('after_reserve');
       let chargeId: string;
@@ -350,7 +409,7 @@ async function advisoryLock(context: DesignContext, request: KeyedRequest): Prom
       context.crash('after_charge');
       const { rows } = await client.query<{ id: string }>(
         `INSERT INTO api.payments (idempotency_key, reference, amount, status, charge_id)
-       VALUES ($1, $2, $3, 'completed', $4) RETURNING id`,
+         VALUES ($1, $2, $3, 'completed', $4) RETURNING id`,
         [request.key, request.reference, request.amount, chargeId],
       );
       return {
