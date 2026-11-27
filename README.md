@@ -1,0 +1,110 @@
+# Idempotency under failure: where duplicate charges come from
+
+A payment request crosses several hops before money moves: client → HTTP API →
+Postgres → Kafka → consumer → payment provider. Each hop delivers **at least once**
+when something fails, so each one can turn a single logical request into two
+charges. Idempotency keys, unique constraints, outboxes and Kafka's
+"exactly-once" are the usual answers, and each covers some hops and not others.
+
+This experiment injects failures at every hop and counts what each design lets
+through. The main metric is simple and does not depend on the machine:
+
+> **charges at the payment provider per logical request.** The right answer is 1.
+
+## Design
+
+```
+client ──HTTP──▶ API ──▶ Postgres (+ outbox) ──▶ Kafka ──▶ consumer ──▶ payment provider (fake)
+```
+
+The payment provider is a fake that records every charge it accepts. It can be
+told to honour idempotency keys, like real providers do, or to ignore them.
+
+**Phase 1 — HTTP and Postgres.** The API charges the provider directly. Designs:
+
+| Id  | Design                                                         |
+| --- | -------------------------------------------------------------- |
+| A   | No idempotency key (baseline)                                  |
+| B   | Check-then-insert: look the key up, charge, then record it     |
+| C   | Reserve first: insert the key (unique constraint), then charge |
+| D   | Row lock: `SELECT … FOR UPDATE` on the key for the whole call  |
+| E   | Advisory lock on the key's hash for the whole call             |
+| F   | C, plus the key forwarded to the provider                      |
+
+**Phase 2 — Kafka.** The API records the request and a consumer charges the
+provider. Designs: dual write (commit, then publish) versus transactional outbox;
+consumer committing offsets before or after processing; Kafka transactions with
+`sendOffsets`; deduplication in the consumer's own Postgres transaction; key
+forwarded to the provider.
+
+**Faults.** Client timeout with retry; concurrent duplicates of one request;
+process killed (`SIGKILL`) at chosen points (after the charge, before recording;
+after publishing, before marking the outbox row; after processing, before the
+offset commit); provider slow or timing out _after_ charging; consumer group
+rebalance during processing. Network faults go through
+[Toxiproxy](https://github.com/Shopify/toxiproxy); crash points are explicit in
+the code and selected by configuration, so every run can be reproduced.
+
+**Also measured.** Requests left stranded (no answer, no charge, or a charge with
+no record), retries answered with a different response than the original, and
+latency (p50, p99), which some designs pay for the guarantee.
+
+## Predictions, recorded before any result
+
+Written before the code, so the results can show which ones were wrong.
+Confidence: **certain** (follows from the design), **likely**, or **guess**.
+
+1. **A** charges twice on every retry after a timeout whose first attempt
+   succeeded. _Certain; this is the baseline._
+2. **B** charges twice under concurrent duplicates, more often as concurrency
+   grows, and never under sequential retries. _Likely._
+3. **C** stops concurrent duplicates, but a crash after the charge and before
+   recording leaves the key reserved with no result. Retries then either fail
+   forever (stranded) or, if the reservation expires so they can proceed, charge
+   again. With the provider ignoring keys, no design that lives only in Postgres
+   avoids both outcomes. _Likely._
+4. **D** and **E** behave like C under crashes, and hold a lock for the whole
+   provider call: when the provider is slow, latency and connection pool use grow
+   with it. _Likely; the size of the effect is a guess._
+5. **F** gives exactly one charge per request under every phase 1 fault. _Likely._
+6. Dual write loses events when the process dies between commit and publish; the
+   outbox loses none but publishes duplicates when the publisher dies after
+   sending and before marking. _Certain for the mechanism; rates are what is
+   measured._
+7. A consumer that commits offsets after processing, with no deduplication,
+   charges twice on a crash before the commit and on rebalances. _Certain for the
+   mechanism._
+8. Kafka transactions do not change 7: they make reading and writing **Kafka
+   topics** atomic, and the charge is not a Kafka write. _Likely; the experiment
+   checks it with the transactional consumer next to the plain one._
+9. Deduplication in the consumer's Postgres transaction, plus the key forwarded
+   to the provider, gives exactly one charge under every phase 2 fault. _Likely._
+
+## Running
+
+Requires Node.js 22.18+, pnpm 10 and Docker.
+
+```sh
+pnpm install
+docker compose up -d --wait   # Postgres, Kafka (KRaft, single node), Toxiproxy
+pnpm check                    # typecheck, lint, format, unit tests
+pnpm test:integration         # needs the services above
+```
+
+The Kafka client is
+[`@confluentinc/kafka-javascript`](https://github.com/confluentinc/confluent-kafka-javascript),
+a binding to librdkafka. pnpm 10 does not run install scripts by default, so it is
+allowed explicitly in `package.json` (`pnpm.onlyBuiltDependencies`); without it the
+native binary is never installed.
+
+## Status
+
+- [x] Services and smoke tests: Postgres transactions, Kafka transactions
+      (read_committed versus read_uncommitted), Toxiproxy latency.
+- [ ] Phase 1: payment provider fake, designs A–F, fault runner, results.
+- [ ] Phase 2: outbox, consumer designs, Kafka faults, results.
+- [ ] Write-up.
+
+## License
+
+[MIT](./LICENSE)
