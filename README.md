@@ -22,14 +22,14 @@ told to honour idempotency keys, like real providers do, or to ignore them.
 
 **Phase 1 — HTTP and Postgres.** The API charges the provider directly. Designs:
 
-| Id  | Design                                                         |
-| --- | -------------------------------------------------------------- |
-| A   | No idempotency key (baseline)                                  |
-| B   | Check-then-insert: look the key up, charge, then record it     |
-| C   | Reserve first: insert the key (unique constraint), then charge |
-| D   | Row lock: `SELECT … FOR UPDATE` on the key for the whole call  |
-| E   | Advisory lock on the key's hash for the whole call             |
-| F   | C, plus the key forwarded to the provider                      |
+| Id  | Design                                                                                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | No idempotency key (baseline)                                                                                                           |
+| B   | Check-then-insert: look the key up, charge, then record it                                                                              |
+| C   | Reserve first: insert the key (unique constraint), then charge; an expired reservation can be taken over, fenced by a generation number |
+| D   | Transactional insert: insert the key, charge, record and commit in one transaction                                                      |
+| E   | Advisory lock on the key's hash for the whole call                                                                                      |
+| F   | C, plus the key forwarded to the provider                                                                                               |
 
 **Phase 2 — Kafka.** The API records the request and a consumer charges the
 provider. Designs: dual write (commit, then publish) versus transactional outbox;
@@ -96,6 +96,23 @@ Recorded as they turn up, before the full runs.
   C's reservation is committed on its own, so a crash after charging strands the
   request (or charges twice once the reservation expires); D's and E's state dies
   with the transaction, so the retry charges again at once.
+
+- **A lease is not only a crash-recovery tool; it is also a second source of
+  duplicates.** In C, if the provider is slower than the reservation lease, a
+  retry takes the reservation over while the first attempt is still charging,
+  and both charge. Fencing (a generation number checked on completion and
+  release) keeps the stale attempt from overwriting the new holder's result or
+  deleting its reservation, which an earlier version did. It cannot undo the
+  second charge: the provider has already accepted both. That needs F.
+- **F's guarantee has conditions.** The provider fake keeps idempotency keys
+  forever. With a real provider, at most one charge per key holds only while the
+  provider retains the key and the client keeps the key stable across retries;
+  exactly one also requires that some attempt eventually gets through. With no
+  reservation expiry, F strands a request after a crash just as C does.
+- **"Whether the provider charged" is unknown for longer than it looks.** `fetch`
+  resolves when the headers arrive, so a response cut off mid-body, or a body
+  that is not a charge, must be treated like a timeout. An earlier version turned
+  both into a 500.
 
 ## Running
 
