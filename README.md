@@ -31,6 +31,15 @@ told to honour idempotency keys, like real providers do, or to ignore them.
 | E   | Advisory lock on the key's hash for the whole call                                                                                      |
 | F   | C, plus the key forwarded to the provider                                                                                               |
 
+Every keyed design (B–F) refuses a key reused with a different amount or
+reference (422): a key identifies one payment. C and F keep that binding after
+an ambiguous provider failure (the reservation's lease is expired, not deleted),
+and the provider fake refuses a forwarded key with another payload, as real
+providers do. B, D and E keep no record of an attempt whose provider call
+failed, so for them the binding lasts only from the first recorded result. The
+experiment itself always sends the same payload for every attempt of a logical
+request, so the measured rates do not depend on this.
+
 **Phase 2 — Kafka.** The API records the request and a consumer charges the
 provider. Designs: dual write (commit, then publish) versus transactional outbox;
 consumer committing offsets before or after processing; Kafka transactions with
@@ -45,9 +54,23 @@ rebalance during processing. Network faults go through
 [Toxiproxy](https://github.com/Shopify/toxiproxy); crash points are explicit in
 the code and selected by configuration, so every run can be reproduced.
 
-**Also measured.** Requests left stranded (no answer, no charge, or a charge with
-no record), retries answered with a different response than the original, and
-latency (p50, p99), which some designs pay for the guarantee.
+**Metrics, defined before any run.** Every rate is over **all** logical
+requests of a run, including those that ended with no charge at all.
+
+- **Safety:** share of requests with more than one provider charge.
+- **Liveness:** share of requests with no `201` by the end of the client's retry
+  budget (stranded), split by whether they were charged (0 or 1 charges).
+- **Ledger consistency:** recorded payments whose charge id is missing from the
+  provider's ledger or belongs to another request, and provider charges that no
+  recorded payment points to (orphans).
+- **Replay consistency:** retries answered `201` with a different payment or
+  charge id than an earlier `201` for the same request.
+- **Latency** (p50, p99) of the first `201` per request, which some designs pay
+  for the guarantee.
+
+The client's retry policy (attempts, backoff, timeout) and the provider's key
+retention (forever, in the fake) are stated with each run, since every rate
+depends on them.
 
 ## Predictions, recorded before any result
 
