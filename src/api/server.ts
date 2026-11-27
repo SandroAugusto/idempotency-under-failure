@@ -51,8 +51,8 @@ export function createApiServer(options: ApiOptions): Server {
     findCharge: (request) => findProviderCharge(options, request),
   };
 
-  return createServer((request, response) => {
-    void (async () => {
+  const server = createServer((request, response) => {
+    const handled = (async () => {
       try {
         if (request.method !== 'POST' || request.url !== '/payments') {
           sendJson(response, 404, { error: 'not_found' });
@@ -88,7 +88,33 @@ export function createApiServer(options: ApiOptions): Server {
         sendJson(response, 500, { error: 'internal' });
       }
     })();
+    running.add(handled);
+    void handled.finally(() => running.delete(handled));
   });
+  const running = new Set<Promise<void>>();
+  inFlight.set(server, running);
+  return server;
+}
+
+/** Handlers still running, per server created by {@link createApiServer}. */
+const inFlight = new WeakMap<Server, Set<Promise<void>>>();
+
+/**
+ * Resolves once no payment handler of `server` is running. A handler outlives
+ * its connection: when the client gives up (attempt timeout), the handler is
+ * still waiting for the provider and will record the charge when the answer
+ * arrives. `server.close()` only waits for connections, so a graceful shutdown
+ * must wait for this before ending the database pool; otherwise that record
+ * fails and the shutdown itself creates a charge nobody recorded.
+ */
+export async function handlersDrained(server: Server): Promise<void> {
+  const running = inFlight.get(server);
+  if (running === undefined) {
+    throw new TypeError('not a server created by createApiServer');
+  }
+  while (running.size > 0) {
+    await Promise.allSettled(running);
+  }
 }
 
 /**

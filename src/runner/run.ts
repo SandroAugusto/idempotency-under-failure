@@ -7,9 +7,11 @@
  * the request that reached the crash point: other requests in flight die with it,
  * at whatever step they were. That is what a crash is, so it is measured as such.
  *
- * After the client finishes, the API is stopped and the provider is given time to
- * finish in-flight calls; then the provider's ledger and the API's rows are read
- * and compared (src/runner/metrics.ts).
+ * After the client finishes, the API is stopped gracefully: it finishes the
+ * handlers still running (an attempt the client gave up on is still waiting for
+ * the provider) before it exits, so that stopping never leaves a charge
+ * unrecorded. Then the provider's ledger and the API's rows are read and compared
+ * (src/runner/metrics.ts).
  */
 
 import { createServer } from 'node:net';
@@ -65,6 +67,12 @@ export interface RunReport {
 
 /** Waited after stopping the API, so in-flight provider calls can commit or fail. */
 const SETTLE_MS = 500;
+/**
+ * Added to the provider timeout to bound how long the API may take to drain when
+ * stopped: a handler waits for the provider at most that long, then does its
+ * database work.
+ */
+const STOP_MARGIN_MS = 2_000;
 
 export async function runScenario(scenario: Scenario, databaseUrl: string): Promise<RunReport> {
   const pool = new pg.Pool({ connectionString: databaseUrl, max: 20 });
@@ -89,6 +97,7 @@ export async function runScenario(scenario: Scenario, databaseUrl: string): Prom
   const supervisor = new ApiSupervisor({
     port,
     seed: scenario.seed * 7 + 2,
+    stopGraceMs: scenario.api.providerTimeoutMs + STOP_MARGIN_MS,
     env: {
       DATABASE_URL: databaseUrl,
       DESIGN: scenario.design,

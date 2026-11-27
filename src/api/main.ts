@@ -12,7 +12,7 @@ import pg from 'pg';
 import { CRASH_POINTS, crashFor, noCrash } from '../faults.ts';
 import { seededRandom } from '../random.ts';
 import { DESIGNS } from './designs.ts';
-import { createApiServer } from './server.ts';
+import { createApiServer, handlersDrained } from './server.ts';
 
 function required(name: string): string {
   const value = process.env[name];
@@ -55,7 +55,10 @@ server.listen(Number(required('PORT')), '127.0.0.1', () => {
   process.stdout.write(`listening ${String(port)}\n`);
 });
 
-process.on('SIGTERM', () => {
+// Graceful stop: refuse new connections, let every handler finish (including
+// those whose client already gave up, see handlersDrained), then end the pool.
+// With nothing left open the process exits by itself.
+process.once('SIGTERM', () => {
   server.close();
-  void pool.end();
+  void handlersDrained(server).then(() => pool.end());
 });

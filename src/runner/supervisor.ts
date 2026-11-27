@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const API_ENTRY = fileURLToPath(new URL('../api/main.ts', import.meta.url));
 const STARTUP_TIMEOUT_MS = 15_000;
+const DEFAULT_STOP_GRACE_MS = 2_000;
 
 export interface SupervisorOptions {
   /** Environment for the API, without PORT and CRASH_SEED, which the supervisor sets. */
@@ -21,6 +22,13 @@ export interface SupervisorOptions {
   readonly port: number;
   /** Seed of the first incarnation; incarnation n gets `seed + n`. */
   readonly seed: number;
+  /**
+   * How long {@link ApiSupervisor.stop} waits for the API to finish its in-flight
+   * handlers before killing it, in milliseconds. It must exceed the longest a
+   * handler can run (the provider timeout plus the database work around it).
+   * Default 2000.
+   */
+  readonly stopGraceMs?: number;
 }
 
 export class ApiSupervisor {
@@ -50,19 +58,30 @@ export class ApiSupervisor {
     return this.#ready;
   }
 
-  /** Stops the current incarnation and stops restarting. */
+  /**
+   * Stops the current incarnation and stops restarting. The API is asked to stop
+   * (`SIGTERM`) and drains its in-flight handlers first. If it has not exited
+   * within the grace period it is killed, and the run is invalid: that kill is
+   * the harness's, not a fault being measured, and it can leave a charge
+   * unrecorded.
+   */
   async stop(): Promise<void> {
     this.#stopping = true;
     const child = this.#child;
     if (child === undefined || child.exitCode !== null || child.signalCode !== null) {
       return;
     }
+    const graceMs = this.#options.stopGraceMs ?? DEFAULT_STOP_GRACE_MS;
     await new Promise<void>((resolve) => {
+      const timer = setTimeout(() => {
+        this.unexpectedExit ??= `API did not stop within ${String(graceMs)} ms and was killed: ${this.#stderr}`;
+        child.kill('SIGKILL');
+      }, graceMs);
       child.once('exit', () => {
+        clearTimeout(timer);
         resolve();
       });
       child.kill('SIGTERM');
-      setTimeout(() => child.kill('SIGKILL'), 2_000).unref();
     });
   }
 
@@ -80,6 +99,7 @@ export class ApiSupervisor {
     child.stderr.on('data', (chunk: Buffer) => {
       this.#stderr = (this.#stderr + chunk.toString()).slice(-4_000);
     });
+    let listening = false;
     this.#ready = new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
         reject(
@@ -88,12 +108,20 @@ export class ApiSupervisor {
       }, STARTUP_TIMEOUT_MS);
       child.stdout.on('data', (chunk: Buffer) => {
         if (chunk.toString().includes('listening')) {
+          listening = true;
           clearTimeout(timer);
           resolve();
         }
       });
-      child.once('exit', () => {
+      child.once('exit', (code, signal) => {
         clearTimeout(timer);
+        // Settles the promise when the child died before listening (a port in
+        // use, bad configuration); a no-op once it has resolved.
+        reject(
+          new Error(
+            `API exited before listening (code ${String(code)}, signal ${String(signal)}): ${this.#stderr}`,
+          ),
+        );
       });
     });
     // A failed startup is reported through ready(); never leave it unhandled.
@@ -103,7 +131,10 @@ export class ApiSupervisor {
       if (this.#stopping) {
         return;
       }
-      if (signal === 'SIGKILL') {
+      // A crash point needs a request, so it cannot fire before the API listens:
+      // a death before that is a startup failure whatever the signal, and
+      // restarting would only repeat it.
+      if (signal === 'SIGKILL' && listening) {
         this.crashes += 1;
         this.#spawn();
         return;
