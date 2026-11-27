@@ -133,7 +133,7 @@ describe('toxiproxy', () => {
   });
 
   it('adds latency to queries through a proxy', async () => {
-    await api('POST', '/proxies', { name, listen: '0.0.0.0:26000', upstream: 'postgres:5432' });
+    await api('POST', '/proxies', { name, listen: '0.0.0.0:26000', upstream: '127.0.0.1:5432' });
     const client = new pg.Client('postgres://app:app@127.0.0.1:26000/app');
     await client.connect();
     try {

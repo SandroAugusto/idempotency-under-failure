@@ -50,9 +50,11 @@ services:
       retries: 40
 
   # Network faults between components (latency, timeouts, resets), driven
-  # through its HTTP API on 8474 by the experiment.
+  # through its HTTP API on 8474 by the experiment. Host networking, so that its
+  # proxies reach processes on the host (the API and the payment provider fake)
+  # and the published Postgres port at 127.0.0.1 alike. Linux only; on other
+  # systems run the toxiproxy-server binary instead.
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.12.0
-    ports:
-      - '127.0.0.1:8474:8474'
-      - '127.0.0.1:26000-26009:26000-26009'
+    network_mode: host
+    command: ['-host', '127.0.0.1', '-port', '8474']
