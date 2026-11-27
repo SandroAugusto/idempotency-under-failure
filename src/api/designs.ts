@@ -7,9 +7,11 @@
  * - **key**: the client's `Idempotency-Key`, one per logical request.
  * - **reference**: the logical request id, passed to the provider for counting
  *   only (see src/psp/server.ts); no design deduplicates on it.
- * - **payload identity**: a key belongs to one payment. A request that reuses a
- *   key with a different amount or reference is refused (422) by every keyed
- *   design, before anything is reserved or charged.
+ * - **payload identity**: a key belongs to one payment. A keyed design refuses
+ *   (422) a key reused with a different amount or reference once it holds a
+ *   durable record of that key: C and F from the reservation on, B, D and E only
+ *   from a committed result. Before that, B, D and E cannot tell; see the README.
+ *   The experiment never reuses a key with another payload.
  * - **crash points**: src/faults.ts. A crash inside an open transaction discards
  *   it, as a killed process's connection would.
  */
