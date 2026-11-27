@@ -19,14 +19,16 @@ services:
       retries: 30
 
   # Single-node KRaft cluster (broker and controller in one process). Replication
-  # factors of 1 are needed for the internal topics, transactions included.
+  # factors of 1 are needed for the internal topics, transactions included. It
+  # advertises 127.0.0.1, not localhost: clients try ::1 first for localhost, and
+  # only the IPv4 port is published, so every connection began with a refusal.
   kafka:
     image: apache/kafka:4.1.0
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
