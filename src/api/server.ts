@@ -91,14 +91,19 @@ export function createApiServer(options: ApiOptions): Server {
   });
 }
 
+/**
+ * Calls the provider. Everything that can fail after the request was sent (no
+ * answer, a non-201 status, a body cut off mid-stream, a body that is not a
+ * charge) is one outcome, {@link ProviderError}: the charge may or may not have
+ * happened, and only the provider knows.
+ */
 async function chargeProvider(
   options: ApiOptions,
   request: PaymentRequest,
   forwardKey: boolean,
 ): Promise<string> {
-  let response: Response;
   try {
-    response = await fetch(`${options.providerUrl}/charges`, {
+    const response = await fetch(`${options.providerUrl}/charges`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -108,15 +113,23 @@ async function chargeProvider(
       }),
       signal: AbortSignal.timeout(options.providerTimeoutMs),
     });
+    // Read the body before judging the status: it is part of the same exchange,
+    // and the timeout above covers it too.
+    const text = await response.text();
+    if (response.status !== 201) {
+      throw new ProviderError(`provider answered ${String(response.status)}`);
+    }
+    const body: unknown = JSON.parse(text);
+    const chargeId =
+      typeof body === 'object' && body !== null && 'chargeId' in body ? body.chargeId : undefined;
+    if (typeof chargeId !== 'string' || chargeId === '') {
+      throw new ProviderError('provider answered without a charge id');
+    }
+    return chargeId;
   } catch (error) {
-    throw new ProviderError(`provider unreachable or timed out: ${String(error)}`);
+    if (error instanceof ProviderError) {
+      throw error;
+    }
+    throw new ProviderError(`provider call failed: ${String(error)}`);
   }
-  if (response.status !== 201) {
-    throw new ProviderError(`provider answered ${String(response.status)}`);
-  }
-  const body = (await response.json()) as { chargeId?: unknown };
-  if (typeof body.chargeId !== 'string') {
-    throw new ProviderError('provider answered without a charge id');
-  }
-  return body.chargeId;
 }
