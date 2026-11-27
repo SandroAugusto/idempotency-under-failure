@@ -1,0 +1,43 @@
+# Runs the phase 1 matrix on a clean runner (Postgres 17 from compose.yaml) and
+# uploads the full report. Manual only: a run takes several minutes and its
+# numbers are the experiment's output, not a check.
+name: Experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      requests:
+        description: Logical requests per run
+        default: '500'
+      seed:
+        description: Seed for every random choice
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  phase1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose up -d --wait --wait-timeout 180 postgres
+      - run: >-
+          pnpm experiment
+          --requests "${{ inputs.requests }}"
+          --seed "${{ inputs.seed }}"
+          --out "results/phase1-seed${{ inputs.seed }}.json"
+          | tee "results-phase1-seed${{ inputs.seed }}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase1-seed${{ inputs.seed }}
+          path: |
+            results/phase1-seed${{ inputs.seed }}.json
+            results-phase1-seed${{ inputs.seed }}.txt

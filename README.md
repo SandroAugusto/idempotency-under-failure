@@ -187,7 +187,18 @@ pnpm install
 docker compose up -d --wait   # Postgres, Kafka (KRaft, single node), Toxiproxy
 pnpm check                    # typecheck, lint, format, unit tests
 pnpm test:integration         # needs the services above
+pnpm experiment               # the phase 1 matrix; --requests, --seed, --only VARIANT,FAULT
 ```
+
+`pnpm experiment` runs every design variant under every fault in
+`src/runner/matrix.ts` and writes the full reports, settings included, to
+`results/`. The API runs as a child process that is killed with `SIGKILL` at its
+crash points and restarted on the same port; a kill takes down every request in
+flight, at whatever step it was, as a real crash does. Every random choice
+(crash draws, slow provider answers, which requests are duplicated, backoff
+jitter) comes from the seed, so a run's choices can be repeated; its timing
+cannot. Published numbers come from the `Experiment` workflow, on a clean runner
+with Postgres 17.
 
 The Kafka client is
 [`@confluentinc/kafka-javascript`](https://github.com/confluentinc/confluent-kafka-javascript),
@@ -199,7 +210,9 @@ native binary is never installed.
 
 - [x] Services and smoke tests: Postgres transactions, Kafka transactions
       (read_committed versus read_uncommitted), Toxiproxy latency.
-- [ ] Phase 1: payment provider fake, designs A–G, fault runner, results.
+- [x] Phase 1: payment provider fake, designs A–G, mechanism tests.
+- [x] Fault runner: subprocess API with real `SIGKILL` and restart, seeded faults, metrics.
+- [ ] Phase 1 results from the `Experiment` workflow.
 - [ ] Phase 2: outbox, consumer designs, Kafka faults, results.
 - [ ] Write-up.
 

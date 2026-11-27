@@ -4,3 +4,4 @@ coverage/
 results/raw/
 *.log
 .env
+results/*-local.json
