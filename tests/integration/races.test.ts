@@ -76,6 +76,9 @@ describe('a reservation expires while its first holder is still charging', () =>
     ['C', false, 2],
     // F: the provider sees the same key twice and returns A's charge to B.
     ['F', true, 1],
+    // G: B's takeover asks the provider, finds A's charge (committed, answer held)
+    // and records it instead of charging.
+    ['G', false, 1],
   ] as const)(
     'design %s (provider honours keys: %s): %d charge(s), one consistent result',
     async (design, honourKeys, charges) => {
@@ -146,14 +149,17 @@ describe('a stale holder releases a reservation it no longer owns', () => {
 describe('a key reused with a different payload', () => {
   // Replaying the first result for a different amount or reference would answer
   // a payment the client never made. The keyed designs refuse it.
-  it.each(['B', 'C', 'D', 'E', 'F'] as const)('design %s: 422 and no charge', async (design) => {
-    harness = await startHarness({ design, honourKeys: design === 'F' });
-    const h = harness;
-    expect((await h.pay('key-1', 'ref-1', 1_000)).status).toBe(201);
-    expect((await h.pay('key-1', 'ref-1', 2_000)).status).toBe(422);
-    expect((await h.pay('key-1', 'ref-2', 1_000)).status).toBe(422);
-    expect(await h.charges()).toEqual(new Map([['ref-1', 1]]));
-  });
+  it.each(['B', 'C', 'D', 'E', 'F', 'G'] as const)(
+    'design %s: 422 and no charge',
+    async (design) => {
+      harness = await startHarness({ design, honourKeys: design === 'F' });
+      const h = harness;
+      expect((await h.pay('key-1', 'ref-1', 1_000)).status).toBe(201);
+      expect((await h.pay('key-1', 'ref-1', 2_000)).status).toBe(422);
+      expect((await h.pay('key-1', 'ref-2', 1_000)).status).toBe(422);
+      expect(await h.charges()).toEqual(new Map([['ref-1', 1]]));
+    },
+  );
 });
 
 describe('the provider charges, sends headers, and the body never arrives', () => {
@@ -220,6 +226,7 @@ describe('a key reused with a different payload after an ambiguous provider fail
   it.each([
     ['C', false],
     ['F', true],
+    ['G', false],
   ] as const)(
     'design %s (provider honours keys: %s): 422, ledger unchanged',
     async (design, honourKeys) => {

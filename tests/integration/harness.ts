@@ -21,6 +21,8 @@ export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://app:app@127.
 export interface HarnessOptions {
   readonly design: Design;
   readonly honourKeys?: boolean;
+  /** See `PspOptions.keyRetentionMs`. */
+  readonly keyRetentionMs?: number;
   readonly providerDelayMs?: number | ((requestNumber: number) => number);
   /** See `PspOptions.beforeRespond`. */
   readonly beforeProviderResponds?: (
@@ -63,6 +65,7 @@ export async function startHarness(options: HarnessOptions): Promise<Harness> {
   const psp = createPspServer({
     pool: pspPool,
     honourKeys: options.honourKeys ?? false,
+    ...(options.keyRetentionMs === undefined ? {} : { keyRetentionMs: options.keyRetentionMs }),
     ...(options.providerDelayMs === undefined ? {} : { respondDelayMs: options.providerDelayMs }),
     ...(options.beforeProviderResponds === undefined
       ? {}
