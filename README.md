@@ -80,6 +80,23 @@ Confidence: **certain** (follows from the design), **likely**, or **guess**.
 9. Deduplication in the consumer's Postgres transaction, plus the key forwarded
    to the provider, gives exactly one charge under every phase 2 fault. _Likely._
 
+## Findings so far
+
+Recorded as they turn up, before the full runs.
+
+- **`FOR UPDATE` is redundant in design D.** D was first written with the usual
+  `SELECT … FOR UPDATE` on the key row. Removing it changed no test: a second
+  transaction already blocks on its `INSERT … ON CONFLICT`, waiting on the unique
+  index for the first transaction's uncommitted row. The lock that serialises D
+  is the insert, not the select.
+- **The mechanism tests (`tests/integration/designs.test.ts`) match predictions
+  1–5 so far**, at the level of single deterministic faults; how often each
+  failure happens under random faults is for the fault runner. They also show
+  what prediction 4 got wrong: D and E do **not** behave like C under a crash.
+  C's reservation is committed on its own, so a crash after charging strands the
+  request (or charges twice once the reservation expires); D's and E's state dies
+  with the transaction, so the retry charges again at once.
+
 ## Running
 
 Requires Node.js 22.18+, pnpm 10 and Docker.

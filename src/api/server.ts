@@ -1,0 +1,122 @@
+/**
+ * The API under test: `POST /payments` with an `Idempotency-Key` header (ignored
+ * by design A) and `{ amount, reference }`, handled by one design
+ * (src/api/designs.ts) per process.
+ *
+ * Answers: `201 { paymentId, chargeId }` (with `idempotent-replayed: true` when
+ * repeating a recorded result), `409 { error: 'in_progress' }`, `502 { error:
+ * 'provider_failed' }` (the provider failed or timed out: whether it charged is
+ * unknown), `400` for a malformed request. A crash point (src/faults.ts) sends
+ * nothing: the connection is dropped, as when the process dies.
+ */
+
+import { createServer } from 'node:http';
+import type { Server } from 'node:http';
+
+import type pg from 'pg';
+
+import { CrashError } from '../faults.ts';
+import type { Crash } from '../faults.ts';
+import { BadRequestError, amountField, readJsonObject, sendJson, textField } from '../http.ts';
+import { ProviderError, handlePayment } from './designs.ts';
+import type { Design, DesignContext, PaymentRequest } from './designs.ts';
+
+export interface ApiOptions {
+  readonly pool: pg.Pool;
+  readonly design: Design;
+  readonly crash: Crash;
+  /** Base URL of the provider, e.g. `http://127.0.0.1:26001` through Toxiproxy. */
+  readonly providerUrl: string;
+  /** Give up on the provider after this long, in milliseconds. */
+  readonly providerTimeoutMs: number;
+  /** See {@link DesignContext.reservationTtlMs}. */
+  readonly reservationTtlMs: number | null;
+}
+
+export function createApiServer(options: ApiOptions): Server {
+  if (!(Number.isFinite(options.providerTimeoutMs) && options.providerTimeoutMs > 0)) {
+    throw new RangeError('providerTimeoutMs must be positive');
+  }
+  if (
+    options.reservationTtlMs !== null &&
+    !(Number.isFinite(options.reservationTtlMs) && options.reservationTtlMs >= 0)
+  ) {
+    throw new RangeError('reservationTtlMs must be a non-negative number or null');
+  }
+  const context: DesignContext = {
+    pool: options.pool,
+    crash: options.crash,
+    reservationTtlMs: options.reservationTtlMs,
+    charge: (request, forwardKey) => chargeProvider(options, request, forwardKey),
+  };
+
+  return createServer((request, response) => {
+    void (async () => {
+      try {
+        if (request.method !== 'POST' || request.url !== '/payments') {
+          sendJson(response, 404, { error: 'not_found' });
+          return;
+        }
+        const header = request.headers['idempotency-key'];
+        const key = typeof header === 'string' && header !== '' ? header : null;
+        if (key === null && options.design !== 'A') {
+          throw new BadRequestError('Idempotency-Key header is required');
+        }
+        const body = await readJsonObject(request);
+        const payment: PaymentRequest = {
+          key,
+          reference: textField(body, 'reference'),
+          amount: amountField(body),
+        };
+        const outcome = await handlePayment(options.design, context, payment);
+        const replayed = outcome.status === 201 && outcome.replayed;
+        sendJson(
+          response,
+          outcome.status,
+          outcome.body,
+          replayed ? { 'idempotent-replayed': 'true' } : {},
+        );
+      } catch (error) {
+        if (error instanceof CrashError) {
+          request.socket.destroy();
+          return;
+        }
+        if (error instanceof BadRequestError) {
+          sendJson(response, 400, { error: error.message });
+          return;
+        }
+        sendJson(response, 500, { error: 'internal' });
+      }
+    })();
+  });
+}
+
+async function chargeProvider(
+  options: ApiOptions,
+  request: PaymentRequest,
+  forwardKey: boolean,
+): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(`${options.providerUrl}/charges`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        amount: request.amount,
+        reference: request.reference,
+        ...(forwardKey && request.key !== null ? { idempotencyKey: request.key } : {}),
+      }),
+      signal: AbortSignal.timeout(options.providerTimeoutMs),
+    });
+  } catch (error) {
+    throw new ProviderError(`provider unreachable or timed out: ${String(error)}`);
+  }
+  if (response.status !== 201) {
+    throw new ProviderError(`provider answered ${String(response.status)}`);
+  }
+  const body = (await response.json()) as { chargeId?: unknown };
+  if (typeof body.chargeId !== 'string') {
+    throw new ProviderError('provider answered without a charge id');
+  }
+  return body.chargeId;
+}
