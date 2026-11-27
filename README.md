@@ -31,14 +31,17 @@ told to honour idempotency keys, like real providers do, or to ignore them.
 | E   | Advisory lock on the key's hash for the whole call                                                                                      |
 | F   | C, plus the key forwarded to the provider                                                                                               |
 
-Every keyed design (B–F) refuses a key reused with a different amount or
-reference (422): a key identifies one payment. C and F keep that binding after
-an ambiguous provider failure (the reservation's lease is expired, not deleted),
-and the provider fake refuses a forwarded key with another payload, as real
-providers do. B, D and E keep no record of an attempt whose provider call
-failed, so for them the binding lasts only from the first recorded result. The
-experiment itself always sends the same payload for every attempt of a logical
-request, so the measured rates do not depend on this.
+A key identifies one payment, but how firmly each design holds that binding
+differs, and the weak designs are left weak on purpose. Every keyed design
+(B–F) refuses (422) a key reused with a different amount or reference **once a
+durable record of the key exists**. C and F create that record before charging
+and keep it after an ambiguous provider failure (the lease is expired, not
+deleted); the provider fake also refuses a forwarded key with another payload,
+as real providers do. B, D and E have no record until a result is committed, so
+two concurrent requests with one key and different payloads can both proceed in
+B, and B, D and E lose the binding when a provider call fails. The experiment
+always sends the same payload for every attempt of a logical request, so the
+measured rates do not depend on this.
 
 **Phase 2 — Kafka.** The API records the request and a consumer charges the
 provider. Designs: dual write (commit, then publish) versus transactional outbox;
@@ -59,7 +62,9 @@ requests of a run, including those that ended with no charge at all.
 
 - **Safety:** share of requests with more than one provider charge.
 - **Liveness:** share of requests with no `201` by the end of the client's retry
-  budget (stranded), split by whether they were charged (0 or 1 charges).
+  budget (stranded), split by provider charges: 0, 1 or more than 1 (a request
+  can be stranded and charged twice when every retry charges but every answer
+  is lost).
 - **Ledger consistency:** recorded payments whose charge id is missing from the
   provider's ledger or belongs to another request, and provider charges that no
   recorded payment points to (orphans).

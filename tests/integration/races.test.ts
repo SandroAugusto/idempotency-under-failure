@@ -213,8 +213,8 @@ describe('the provider answers 201 with a body that is not a charge', () => {
 });
 
 describe('a key reused with a different payload after an ambiguous provider failure', () => {
-  // The provider charges 1000 but answers too late; the API answers 502 and does
-  // not know whether it charged. The client then reuses the key for 2000. The
+  // The provider charges 1000 but its answer is cut off; the API answers 502 and
+  // does not know whether it charged. The client then reuses the key for 2000. The
   // record must never show 2000 against the 1000 charge, and no 2000 charge may
   // happen under a key that already has a payment.
   it.each([
@@ -224,19 +224,17 @@ describe('a key reused with a different payload after an ambiguous provider fail
     'design %s (provider honours keys: %s): 422, ledger unchanged',
     async (design, honourKeys) => {
       const provider = providerControl();
-      harness = await startHarness({
-        design,
-        honourKeys,
-        providerTimeoutMs: 200,
-        beforeProviderResponds: provider.hook,
-      });
+      harness = await startHarness({ design, honourKeys, beforeProviderResponds: provider.hook });
       const h = harness;
-      expect((await h.pay('key-1', 'ref-1', 1_000)).status).toBe(502);
-      const reused = await h.pay('key-1', 'ref-1', 2_000);
-      provider.release(1);
+      // The ambiguity is induced only once the charge is observed as committed: the
+      // answer is then cut off after its headers, so the API cannot know it charged.
+      const first = h.pay('key-1', 'ref-1', 1_000);
+      await provider.reached(1);
+      provider.release(1, 'break');
+      expect((await first).status).toBe(502);
+      // Released at once in case the reuse ever reaches the provider (it must not).
       provider.release(2);
-
-      expect(reused.status).toBe(422);
+      expect((await h.pay('key-1', 'ref-1', 2_000)).status).toBe(422);
       expect(await h.charges()).toEqual(new Map([['ref-1', 1]]));
       const rows = await h.paymentRows('key-1');
       expect(rows.filter((r) => r.status === 'completed')).toEqual([]);
