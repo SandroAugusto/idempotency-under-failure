@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { resetApiSchema } from '../../src/api/designs.ts';
 import { createApiServer } from '../../src/api/server.ts';
 import { noCrash } from '../../src/faults.ts';
+import { chargesPerReference, createPspServer, resetPspSchema } from '../../src/psp/server.ts';
 import { DATABASE_URL, startHarness } from './harness.ts';
 import type { Attempt, Harness } from './harness.ts';
 
@@ -206,6 +207,72 @@ describe('the provider answers 201 with a body that is not a charge', () => {
       provider.closeAllConnections();
       await new Promise((resolve) => api.close(resolve));
       await new Promise((resolve) => provider.close(resolve));
+      await pool.end();
+    }
+  });
+});
+
+describe('a key reused with a different payload after an ambiguous provider failure', () => {
+  // The provider charges 1000 but answers too late; the API answers 502 and does
+  // not know whether it charged. The client then reuses the key for 2000. The
+  // record must never show 2000 against the 1000 charge, and no 2000 charge may
+  // happen under a key that already has a payment.
+  it.each([
+    ['C', false],
+    ['F', true],
+  ] as const)(
+    'design %s (provider honours keys: %s): 422, ledger unchanged',
+    async (design, honourKeys) => {
+      const provider = providerControl();
+      harness = await startHarness({
+        design,
+        honourKeys,
+        providerTimeoutMs: 200,
+        beforeProviderResponds: provider.hook,
+      });
+      const h = harness;
+      expect((await h.pay('key-1', 'ref-1', 1_000)).status).toBe(502);
+      const reused = await h.pay('key-1', 'ref-1', 2_000);
+      provider.release(1);
+      provider.release(2);
+
+      expect(reused.status).toBe(422);
+      expect(await h.charges()).toEqual(new Map([['ref-1', 1]]));
+      const rows = await h.paymentRows('key-1');
+      expect(rows.filter((r) => r.status === 'completed')).toEqual([]);
+    },
+  );
+});
+
+describe('the provider fake, given a forwarded key twice', () => {
+  // Tested on its own: in F the API's local check usually refuses a reused key
+  // first, so without this test the provider's own check could break unnoticed.
+  it('returns the original charge for the same payload and refuses another payload', async () => {
+    const pool = new pg.Pool({ connectionString: DATABASE_URL });
+    await resetPspSchema(pool);
+    const psp = createPspServer({ pool, honourKeys: true });
+    await new Promise<void>((resolve) => psp.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${String((psp.address() as AddressInfo).port)}/charges`;
+    const charge = async (amount: number, reference: string) => {
+      const response = await fetch(url, {
+        method: 'POST',
+        body: JSON.stringify({ amount, reference, idempotencyKey: 'key-1' }),
+      });
+      return { status: response.status, body: await response.json() };
+    };
+    try {
+      const first = await charge(1_000, 'ref-1');
+      expect(first.status).toBe(201);
+      expect(await charge(1_000, 'ref-1')).toEqual(first);
+      expect(await charge(2_000, 'ref-1')).toEqual({
+        status: 422,
+        body: { error: 'key_reused' },
+      });
+      expect((await charge(1_000, 'ref-2')).status).toBe(422);
+      expect(await chargesPerReference(pool)).toEqual(new Map([['ref-1', 1]]));
+    } finally {
+      psp.closeAllConnections();
+      await new Promise((resolve) => psp.close(resolve));
       await pool.end();
     }
   });

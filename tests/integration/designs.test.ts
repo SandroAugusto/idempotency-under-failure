@@ -64,16 +64,23 @@ describe('eight concurrent copies of one request', () => {
   // Ordering is enforced, not hoped for: the provider fake holds its answers until
   // the condition each design's race needs is observed.
 
-  /** Fails the test if `promise` has not settled within 10 s. */
-  function within<T>(promise: Promise<T>, what: string): Promise<T> {
-    return Promise.race([
-      promise,
-      new Promise<never>((_, reject) =>
-        setTimeout(() => {
-          reject(new Error(`timed out waiting for ${what}`));
-        }, 10_000),
-      ),
-    ]);
+  const DEADLINE_MS = 10_000;
+
+  /** Fails the test if `promise` has not settled within the deadline; clears its timer either way. */
+  async function within<T>(promise: Promise<T>, what: string): Promise<T> {
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      return await Promise.race([
+        promise,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            reject(new Error(`timed out waiting for ${what}`));
+          }, DEADLINE_MS);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function countStatuses(attempts: readonly Attempt[]): Record<string, number> {
@@ -146,15 +153,21 @@ describe('eight concurrent copies of one request', () => {
   it.each(['D', 'E'] as const)('design %s: seven wait on a lock, 1 charge', async (design) => {
     // The hook runs inside the harness, so it reaches the harness through this box.
     const box: { harness?: Harness } = {};
+    // The loop carries its own deadline: a race in within() would not stop it,
+    // and it must not keep querying after the test (and its pool) is gone.
     const sevenWaiting = async (): Promise<void> => {
+      const deadline = Date.now() + DEADLINE_MS;
       while ((await box.harness?.apiConnectionsWaitingOnLocks()) !== 7) {
+        if (Date.now() > deadline) {
+          throw new Error('timed out waiting for seven connections waiting on a lock');
+        }
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
     };
     const h = await start({
       design,
       beforeProviderResponds: async () => {
-        await within(sevenWaiting(), 'seven connections waiting on a lock');
+        await sevenWaiting();
         return 'respond';
       },
     });
@@ -246,4 +259,46 @@ describe('the provider charges but answers after the API gave up, then the clien
     expect(statusOf(await h.pay(keyFor(design), 'ref-1'))).toBe(201);
     expect(await chargesFor(h)).toBe(charges);
   });
+});
+
+describe('the process dies after recording, before answering, then the client retries', () => {
+  // The result is durable but the client never saw it. Every keyed design finds
+  // the record and replays the same payment and charge; A charges again.
+  it.each([
+    ['A', {}, 2, false],
+    ['B', {}, 1, true],
+    ['C', {}, 1, true],
+    ['D', {}, 1, true],
+    ['E', {}, 1, true],
+    ['F', { honourKeys: true }, 1, true],
+  ] as const)(
+    'design %s %j: %d charge(s), replayed: %s',
+    async (design, extra, charges, replayed) => {
+      const h = await start({ design, crashOnceAt: 'after_record', ...extra });
+      expect(statusOf(await h.pay(keyFor(design), 'ref-1'))).toBe('dropped');
+      const retry = await h.pay(keyFor(design), 'ref-1');
+      expect(statusOf(retry)).toBe(201);
+      expect(retry.status === 201 && retry.replayed).toBe(replayed);
+      expect(await chargesFor(h)).toBe(charges);
+      if (replayed && retry.status === 201) {
+        const rows = await h.paymentRows('key-1');
+        expect(rows).toHaveLength(1);
+        expect(retry.body).toEqual({ paymentId: rows[0]?.id, chargeId: rows[0]?.charge_id });
+      }
+    },
+  );
+});
+
+describe('the idempotency key contract', () => {
+  // One limit at the API boundary, the same for every design: a key the API
+  // accepts is one the provider accepts when F forwards it.
+  it.each(['B', 'C', 'D', 'E', 'F'] as const)(
+    'design %s: 200 characters accepted, 201 refused',
+    async (design) => {
+      const h = await start({ design, honourKeys: design === 'F' });
+      expect(statusOf(await h.pay('k'.repeat(200), 'ref-1'))).toBe(201);
+      expect(statusOf(await h.pay('k'.repeat(201), 'ref-2'))).toBe(400);
+      expect(await h.charges()).toEqual(new Map([['ref-1', 1]]));
+    },
+  );
 });
