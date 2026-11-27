@@ -22,6 +22,11 @@ export interface HarnessOptions {
   readonly design: Design;
   readonly honourKeys?: boolean;
   readonly providerDelayMs?: number | ((requestNumber: number) => number);
+  /** See `PspOptions.beforeRespond`. */
+  readonly beforeProviderResponds?: (
+    requestNumber: number,
+    chargeId: string,
+  ) => Promise<'respond' | 'break'>;
   readonly providerTimeoutMs?: number;
   readonly reservationTtlMs?: number | null;
   /** Crash the first time this point is reached, and never again. */
@@ -32,6 +37,12 @@ export interface Harness {
   /** Sends one attempt; a dropped connection (crash) resolves to `{ status: 'dropped' }`. */
   readonly pay: (key: string | null, reference: string, amount?: number) => Promise<Attempt>;
   readonly charges: () => Promise<Map<string, number>>;
+  /** Number of API connections waiting on a lock in Postgres right now. */
+  readonly apiConnectionsWaitingOnLocks: () => Promise<number>;
+  /** The API's payment rows for a key: id, status, charge id. */
+  readonly paymentRows: (
+    key: string,
+  ) => Promise<{ id: string; status: string; charge_id: string | null }[]>;
   readonly close: () => Promise<void>;
 }
 
@@ -41,7 +52,11 @@ export type Attempt =
 
 export async function startHarness(options: HarnessOptions): Promise<Harness> {
   const pspPool = new pg.Pool({ connectionString: DATABASE_URL, max: 20 });
-  const apiPool = new pg.Pool({ connectionString: DATABASE_URL, max: 20 });
+  const apiPool = new pg.Pool({
+    connectionString: DATABASE_URL,
+    max: 20,
+    application_name: 'api',
+  });
   await resetPspSchema(pspPool);
   await resetApiSchema(apiPool, options.design);
 
@@ -49,6 +64,9 @@ export async function startHarness(options: HarnessOptions): Promise<Harness> {
     pool: pspPool,
     honourKeys: options.honourKeys ?? false,
     ...(options.providerDelayMs === undefined ? {} : { respondDelayMs: options.providerDelayMs }),
+    ...(options.beforeProviderResponds === undefined
+      ? {}
+      : { beforeRespond: options.beforeProviderResponds }),
   });
   const pspUrl = await listen(psp);
 
@@ -90,6 +108,20 @@ export async function startHarness(options: HarnessOptions): Promise<Harness> {
       }
     },
     charges: () => chargesPerReference(pspPool),
+    apiConnectionsWaitingOnLocks: async () => {
+      const { rows } = await pspPool.query<{ n: string }>(
+        `SELECT count(*) AS n FROM pg_stat_activity
+         WHERE application_name = 'api' AND wait_event_type = 'Lock'`,
+      );
+      return Number(rows[0]?.n ?? 0);
+    },
+    paymentRows: async (key) =>
+      (
+        await pspPool.query<{ id: string; status: string; charge_id: string | null }>(
+          'SELECT id, status, charge_id FROM api.payments WHERE idempotency_key = $1 ORDER BY id',
+          [key],
+        )
+      ).rows,
     close: async () => {
       await Promise.all([close(api), close(psp)]);
       await Promise.all([apiPool.end(), pspPool.end()]);

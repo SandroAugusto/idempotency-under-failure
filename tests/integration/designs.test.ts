@@ -61,28 +61,110 @@ describe('a retry after a success', () => {
 });
 
 describe('eight concurrent copies of one request', () => {
-  // The provider takes 200 ms, so every copy reaches its check before any copy
-  // records a result. A and B (no constraint, no lock) charge eight times. C and F
-  // reserve with a unique constraint: one wins, seven get 409. D and E serialise on
-  // a lock held through the provider call: one charges, seven wait and replay it.
-  it.each([
-    ['A', 8, { 201: 8 }],
-    ['B', 8, { 201: 8 }],
-    ['C', 1, { 201: 1, 409: 7 }],
-    ['D', 1, { 201: 8 }],
-    ['E', 1, { 201: 8 }],
-    ['F', 1, { 201: 1, 409: 7 }],
-  ] as const)('design %s: %d charge(s)', async (design, charges, statuses) => {
-    const h = await start({ design, providerDelayMs: 200 });
-    const attempts = await Promise.all(
-      Array.from({ length: 8 }, () => h.pay(keyFor(design), 'ref-1')),
-    );
+  // Ordering is enforced, not hoped for: the provider fake holds its answers until
+  // the condition each design's race needs is observed.
+
+  /** Fails the test if `promise` has not settled within 10 s. */
+  function within<T>(promise: Promise<T>, what: string): Promise<T> {
+    return Promise.race([
+      promise,
+      new Promise<never>((_, reject) =>
+        setTimeout(() => {
+          reject(new Error(`timed out waiting for ${what}`));
+        }, 10_000),
+      ),
+    ]);
+  }
+
+  function countStatuses(attempts: readonly Attempt[]): Record<string, number> {
     const counts: Record<string, number> = {};
     for (const a of attempts) {
       counts[String(a.status)] = (counts[String(a.status)] ?? 0) + 1;
     }
-    expect(counts).toEqual(statuses);
+    return counts;
+  }
+
+  // A and B: every copy reaches the provider before any is answered, which
+  // proves all eight passed their check before any recorded a result.
+  it.each([
+    ['A', 8],
+    ['B', 8],
+  ] as const)('design %s: all copies pass the check, %d charges', async (design, charges) => {
+    let all: () => void = () => undefined;
+    const allArrived = new Promise<void>((resolve) => {
+      all = resolve;
+    });
+    const h = await start({
+      design,
+      beforeProviderResponds: async (n) => {
+        if (n === 8) all();
+        await within(allArrived, 'eight provider calls');
+        return 'respond';
+      },
+    });
+    const attempts = await Promise.all(
+      Array.from({ length: 8 }, () => h.pay(keyFor(design), 'ref-1')),
+    );
+    expect(countStatuses(attempts)).toEqual({ 201: 8 });
     expect(await chargesFor(h)).toBe(charges);
+  });
+
+  // C and F: the winner's provider answer is held until the seven others have
+  // been refused, so they were refused while the winner was still charging.
+  it.each(['C', 'F'] as const)(
+    'design %s: seven refused while one charges, 1 charge',
+    async (design) => {
+      let refused = 0;
+      let sevenRefused: () => void = () => undefined;
+      const allRefused = new Promise<void>((resolve) => {
+        sevenRefused = resolve;
+      });
+      const h = await start({
+        design,
+        honourKeys: design === 'F',
+        beforeProviderResponds: async () => {
+          await within(allRefused, 'seven refusals');
+          return 'respond';
+        },
+      });
+      const attempts = await Promise.all(
+        Array.from({ length: 8 }, () =>
+          h.pay(keyFor(design), 'ref-1').then((a) => {
+            if (a.status === 409 && ++refused === 7) sevenRefused();
+            return a;
+          }),
+        ),
+      );
+      expect(countStatuses(attempts)).toEqual({ 201: 1, 409: 7 });
+      expect(await chargesFor(h)).toBe(1);
+    },
+  );
+
+  // D and E: the winner's provider answer is held until Postgres shows the seven
+  // others waiting on a lock (the unique-index insert for D, the advisory lock for
+  // E); they never reach the provider, and replay the winner's result.
+  it.each(['D', 'E'] as const)('design %s: seven wait on a lock, 1 charge', async (design) => {
+    // The hook runs inside the harness, so it reaches the harness through this box.
+    const box: { harness?: Harness } = {};
+    const sevenWaiting = async (): Promise<void> => {
+      while ((await box.harness?.apiConnectionsWaitingOnLocks()) !== 7) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+    };
+    const h = await start({
+      design,
+      beforeProviderResponds: async () => {
+        await within(sevenWaiting(), 'seven connections waiting on a lock');
+        return 'respond';
+      },
+    });
+    box.harness = h;
+    const attempts = await Promise.all(
+      Array.from({ length: 8 }, () => h.pay(keyFor(design), 'ref-1')),
+    );
+    expect(countStatuses(attempts)).toEqual({ 201: 8 });
+    expect(attempts.filter((a) => a.status === 201 && a.replayed)).toHaveLength(7);
+    expect(await chargesFor(h)).toBe(1);
   });
 });
 
@@ -101,6 +183,9 @@ describe('the process dies after the charge, before recording it, then the clien
     ['D', {}, 2, 201],
     ['E', {}, 2, 201],
     ['F', { reservationTtlMs: 0, honourKeys: true }, 1, 201],
+    // F's guarantee needs the reservation to expire: with no expiry it strands the
+    // request exactly like C, charged once and never answered.
+    ['F', { reservationTtlMs: null, honourKeys: true }, 1, 409],
   ] as const)(
     'design %s %j: %d charge(s), retry answered %d',
     async (design, extra, charges, retryStatus) => {

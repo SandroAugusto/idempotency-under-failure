@@ -29,6 +29,16 @@ export interface PspOptions {
    * or a function of the request's position (1 for the first request received).
    */
   readonly respondDelayMs?: number | ((requestNumber: number) => number);
+  /**
+   * Test control, awaited after the charge is committed and before answering,
+   * with the request's position (1 for the first) and its charge id. Resolving to
+   * `'break'` sends the headers and part of the body, then resets the connection:
+   * the caller cannot tell whether the charge happened.
+   */
+  readonly beforeRespond?: (
+    requestNumber: number,
+    chargeId: string,
+  ) => Promise<'respond' | 'break'>;
 }
 
 /** Drops and recreates the provider's schema. */
@@ -68,7 +78,8 @@ export function createPspServer(options: PspOptions): Server {
       : (options.respondDelayMs ?? 0);
   return createServer((request, response) => {
     received += 1;
-    const delayMs = delayFor(received);
+    const position = received;
+    const delayMs = delayFor(position);
     void (async () => {
       try {
         if (request.method !== 'POST' || request.url !== '/charges') {
@@ -82,6 +93,21 @@ export function createPspServer(options: PspOptions): Server {
         const chargeId = await charge(options, { amount, reference, key });
         if (delayMs > 0) {
           await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
+        const action = (await options.beforeRespond?.(position, chargeId)) ?? 'respond';
+        if (action === 'break') {
+          const text = JSON.stringify({ chargeId });
+          response.writeHead(201, {
+            'content-type': 'application/json',
+            'content-length': Buffer.byteLength(text),
+          });
+          response.flushHeaders();
+          // Destroy only once the headers and the partial body are on the wire,
+          // so the caller really has a 201 and a body that never completes.
+          response.write(text.slice(0, 5), () => {
+            setTimeout(() => response.socket?.destroy(), 20);
+          });
+          return;
         }
         sendJson(response, 201, { chargeId });
       } catch (error) {
