@@ -120,14 +120,23 @@ describe('computeMetrics', () => {
     expect(m.safety.chargesHistogram).toEqual({ '0': 1 });
   });
 
-  it('counts refusals apart from stranded requests', () => {
+  // README: stranded is every request with no 201 by the end of the retry
+  // budget. A refusal is one of them; `refused` says why, it does not remove it.
+  it('counts a refused request as stranded, and as refused', () => {
     const m = computeMetrics(
-      [request('r1', [attempt('key_reused')]), request('r2', [attempt('bad_request')])],
-      [],
+      [
+        request('r1', [attempt('key_reused')]),
+        request('r2', [attempt('bad_request')]),
+        // Refused after an earlier attempt charged: stranded with one charge.
+        request('r3', [attempt('timeout'), attempt('key_reused')]),
+      ],
+      [{ id: 'c1', reference: 'r3' }],
       [],
     );
-    expect(m.refused).toBe(2);
-    expect(m.liveness.stranded).toBe(0);
+    expect(m.refused).toBe(3);
+    expect(m.liveness.stranded).toBe(3);
+    expect(m.liveness.rate).toBe(1);
+    expect(m.liveness.strandedByCharges).toEqual({ zero: 2, one: 1, more: 0 });
     expect(m.latencyMs).toBeNull();
   });
 

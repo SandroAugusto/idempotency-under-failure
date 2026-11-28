@@ -37,7 +37,12 @@ export interface RunMetrics {
       readonly more: number;
     };
   };
-  /** Requests ended by a 422 or 400. The experiment never reuses keys, so any is a defect. */
+  /**
+   * Requests ended by a 422 or 400 with no 201. They have no 201 by the end of the
+   * retry budget, so they are stranded too and are counted there; this is the
+   * same requests seen as a diagnostic. The experiment never reuses keys, so any
+   * is a defect of the harness or the API.
+   */
   readonly refused: number;
   readonly ledger: {
     /** Completed payments whose charge id is not in the provider's ledger. */
@@ -107,7 +112,8 @@ export function computeMetrics(
       const ended = request.attempts.at(-1)?.outcome;
       if (ended === 'key_reused' || ended === 'bad_request') {
         refused += 1;
-      } else if (charges === 0) {
+      }
+      if (charges === 0) {
         stranded.zero += 1;
       } else if (charges === 1) {
         stranded.one += 1;
