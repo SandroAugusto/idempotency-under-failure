@@ -49,6 +49,11 @@ export interface Scenario {
     readonly baseDelayMs: number;
     /** Share of provider answers delayed by `delayMs` instead. */
     readonly slow?: { readonly probability: number; readonly delayMs: number };
+    /**
+     * How long the provider remembers an idempotency key, in milliseconds;
+     * forever when absent. Real providers forget keys after a retention period.
+     */
+    readonly keyRetentionMs?: number;
   };
   readonly api: {
     readonly providerTimeoutMs: number;
@@ -87,6 +92,9 @@ export async function runScenario(scenario: Scenario, databaseUrl: string): Prom
   const psp = createPspServer({
     pool,
     honourKeys: true,
+    ...(scenario.provider.keyRetentionMs === undefined
+      ? {}
+      : { keyRetentionMs: scenario.provider.keyRetentionMs }),
     respondDelayMs: () =>
       slow !== undefined && providerRandom() < slow.probability
         ? slow.delayMs

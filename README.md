@@ -60,9 +60,18 @@ forwarded to the provider.
 process killed (`SIGKILL`) at chosen points (after the charge, before recording;
 after publishing, before marking the outbox row; after processing, before the
 offset commit); provider slow or timing out _after_ charging; consumer group
-rebalance during processing. Network faults go through
-[Toxiproxy](https://github.com/Shopify/toxiproxy); crash points are explicit in
-the code and selected by configuration, so every run can be reproduced.
+rebalance during processing; a provider that forgets idempotency keys after a
+retention period. Crash points are explicit in the code and selected by
+configuration, so every run can be reproduced.
+
+In phase 1 the only network between the API and the provider is one HTTP call,
+and its faults are injected at the provider fake itself: an answer delayed
+until after the API gave up, or cut off mid-body, always after the charge is
+committed. From the API's side that is what a slow or broken network looks
+like, and it keeps the moment of the fault exact. Phase 2 has connections that
+no fake stands behind (the API and the consumer to Kafka and Postgres); their
+faults go through [Toxiproxy](https://github.com/Shopify/toxiproxy), which is
+already part of `compose.yaml` and of the service smoke tests.
 
 **Metrics, defined before any run.** Every rate is over **all** logical
 requests of a run, including those that ended with no charge at all.
@@ -198,7 +207,8 @@ flight, at whatever step it was, as a real crash does. Every random choice
 (crash draws, slow provider answers, which requests are duplicated, backoff
 jitter) comes from the seed, so a run's choices can be repeated; its timing
 cannot. Published numbers come from the `Experiment` workflow, on a clean runner
-with Postgres 17.
+with Postgres 17: it commits the full report of each run to `results/`
+(`phase1-seed<seed>.json`, and the table it printed as `.txt`).
 
 The Kafka client is
 [`@confluentinc/kafka-javascript`](https://github.com/confluentinc/confluent-kafka-javascript),
