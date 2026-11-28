@@ -11,7 +11,7 @@ import type { Scenario } from './run.ts';
 export interface Variant {
   readonly variant: string;
   readonly design: Design;
-  /** Overrides the default reservation lease (designs C and F). */
+  /** Overrides the default reservation lease (designs C, F and G). */
   readonly reservationTtlMs?: number | null;
 }
 
@@ -23,6 +23,7 @@ export const VARIANTS: readonly Variant[] = [
   { variant: 'D', design: 'D' },
   { variant: 'E', design: 'E' },
   { variant: 'F', design: 'F' },
+  { variant: 'G', design: 'G' },
 ];
 
 export const CLIENT_POLICY: RetryPolicy = {
@@ -32,7 +33,7 @@ export const CLIENT_POLICY: RetryPolicy = {
   backoffMaxMs: 2_000,
 };
 
-/** Default lease for C and F: shorter than the client's retry budget, so recovery is possible. */
+/** Default lease for C, F and G: shorter than the client's retry budget, so recovery is possible. */
 export const DEFAULT_RESERVATION_TTL_MS = 2_000;
 export const DEFAULT_PROVIDER_TIMEOUT_MS = 1_000;
 

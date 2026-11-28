@@ -2,7 +2,7 @@
  * The API as a process, for the fault runner: configuration from the environment,
  * real `SIGKILL` at crash points. Prints `listening <port>` once ready.
  *
- * DATABASE_URL, DESIGN (A–F), PORT, PROVIDER_URL, PROVIDER_TIMEOUT_MS,
+ * DATABASE_URL, DESIGN (A–G), PORT, PROVIDER_URL, PROVIDER_TIMEOUT_MS,
  * RESERVATION_TTL_MS (milliseconds, or `none` for never), CRASH_AT,
  * CRASH_PROBABILITY, CRASH_SEED (crash draws are seeded, see src/random.ts).
  */

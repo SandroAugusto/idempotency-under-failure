@@ -49,4 +49,15 @@ describe('crash after the charge, with real SIGKILL and restart', () => {
     expect(m.ledger.orphanCharges).toBe(m.liveness.strandedByCharges.one);
     expect(m.refused).toBe(0);
   });
+
+  it('G never charges a request twice: the takeover finds the charge at the provider', async () => {
+    const report = await run({ variant: 'G', design: 'G' }, 'crash-after-charge');
+    const m = report.metrics;
+    expect(report.crashes).toBeGreaterThan(0);
+    expect(m.safety.duplicated).toBe(0);
+    expect(m.ledger.recordedUnknownCharge).toBe(0);
+    expect(m.ledger.recordedOtherRequestsCharge).toBe(0);
+    expect(m.replay.inconsistent).toBe(0);
+    expect(m.refused).toBe(0);
+  });
 }, 120_000);
