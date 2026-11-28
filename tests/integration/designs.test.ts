@@ -314,28 +314,56 @@ describe('the idempotency key contract', () => {
 });
 
 describe('the provider forgets keys, then the client retries', () => {
-  // As above, the first provider call charges but answers after the API gave up.
-  // The retry comes 400 ms later. A provider that keeps keys for 50 ms has forgotten
-  // F's key by then and charges again; one that keeps them for a minute does not.
-  // G does not rely on keys: its takeover finds the charge by reference.
+  // As above, the first provider call charges and the API gives up on it. The
+  // order of events is set by the test, not by timing: the provider's answer is
+  // held until the charge is known to be committed and the API has answered 502,
+  // and the key is then aged by two seconds in the provider's table. A provider
+  // that keeps keys for one second has forgotten F's key and charges again; one
+  // that keeps them for a minute has not. G does not rely on keys: its takeover
+  // finds the charge by reference.
   it.each([
     ['F', 60_000, 1],
-    ['F', 50, 2],
-    ['G', 50, 1],
+    ['F', 1_000, 2],
+    ['G', 1_000, 1],
   ] as const)(
-    'design %s, keys kept %d ms: %d charge(s)',
+    'design %s, keys kept %d ms, retry when the key is 2 s old: %d charge(s)',
     async (design, keyRetentionMs, charges) => {
+      let firstChargeCommitted!: () => void;
+      const committed = new Promise<void>((resolve) => {
+        firstChargeCommitted = resolve;
+      });
+      let releaseFirstAnswer!: () => void;
+      const held = new Promise<'respond'>((resolve) => {
+        releaseFirstAnswer = () => {
+          resolve('respond');
+        };
+      });
       const h = await start({
         design,
         honourKeys: true,
         keyRetentionMs,
         providerTimeoutMs: 100,
-        providerDelayMs: (n) => (n === 1 ? 300 : 0),
+        // Called after the charge is committed, before the provider answers.
+        beforeProviderResponds: (n) => {
+          if (n !== 1) {
+            return Promise.resolve('respond');
+          }
+          firstChargeCommitted();
+          return held;
+        },
       });
-      expect(statusOf(await h.pay(keyFor(design), 'ref-1'))).toBe(502);
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      expect(statusOf(await h.pay(keyFor(design), 'ref-1'))).toBe(201);
-      expect(await chargesFor(h)).toBe(charges);
+      try {
+        const first = h.pay(keyFor(design), 'ref-1');
+        await committed;
+        expect(statusOf(await first)).toBe(502);
+        expect(await chargesFor(h)).toBe(1);
+
+        await h.ageProviderKeys(2_000);
+        expect(statusOf(await h.pay(keyFor(design), 'ref-1'))).toBe(201);
+        expect(await chargesFor(h)).toBe(charges);
+      } finally {
+        releaseFirstAnswer();
+      }
     },
   );
 });
