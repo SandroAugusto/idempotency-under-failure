@@ -48,6 +48,7 @@ export function createApiServer(options: ApiOptions): Server {
     crash: options.crash,
     reservationTtlMs: options.reservationTtlMs,
     charge: (request, forwardKey) => chargeProvider(options, request, forwardKey),
+    findCharge: (request) => findProviderCharge(options, request),
   };
 
   return createServer((request, response) => {
@@ -134,6 +135,39 @@ async function chargeProvider(
     }
     throw new ProviderError(`provider call failed: ${String(error)}`);
   }
+}
+
+/**
+ * Asks the provider for charges already made for `request.reference` (design G).
+ * Any failure is a {@link ProviderError}: without an answer, the caller cannot
+ * tell whether a charge exists, and must not charge.
+ */
+async function findProviderCharge(
+  options: ApiOptions,
+  request: PaymentRequest,
+): Promise<string | null> {
+  let body: unknown;
+  try {
+    const query = new URLSearchParams({ reference: request.reference });
+    const response = await fetch(`${options.providerUrl}/charges?${query.toString()}`, {
+      signal: AbortSignal.timeout(options.providerTimeoutMs),
+    });
+    const text = await response.text();
+    if (response.status !== 200) {
+      throw new ProviderError(`provider lookup answered ${String(response.status)}`);
+    }
+    body = JSON.parse(text);
+  } catch (error) {
+    if (error instanceof ProviderError) throw error;
+    throw new ProviderError(`provider lookup failed: ${String(error)}`);
+  }
+  const ids =
+    typeof body === 'object' && body !== null && 'chargeIds' in body ? body.chargeIds : undefined;
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string' && id !== '')) {
+    throw new ProviderError('provider lookup answered without a list of charge ids');
+  }
+  const [oldest] = ids as string[];
+  return oldest ?? null;
 }
 
 /** Longest accepted `Idempotency-Key`, the same limit the provider applies to forwarded keys. */

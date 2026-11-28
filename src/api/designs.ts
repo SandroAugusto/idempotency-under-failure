@@ -1,15 +1,17 @@
 /**
- * The six designs of phase 1 (README, "Design"). Each takes one payment request
+ * The seven designs of phase 1 (README, "Design"). Each takes one payment request
  * and returns what the API answers. The differences between them are the object
  * of the experiment, so each is kept as plain as the pattern it stands for.
  *
  * Shared vocabulary:
  * - **key**: the client's `Idempotency-Key`, one per logical request.
  * - **reference**: the logical request id, passed to the provider for counting
- *   only (see src/psp/server.ts); no design deduplicates on it.
+ *   only (see src/psp/server.ts); no design deduplicates on it when charging.
+ *   G alone reads it back: on a takeover it asks the provider for a charge with
+ *   this reference.
  * - **payload identity**: a key belongs to one payment. A keyed design refuses
  *   (422) a key reused with a different amount or reference once it holds a
- *   durable record of that key: C and F from the reservation on, B, D and E only
+ *   durable record of that key: C, F and G from the reservation on, B, D and E only
  *   from a committed result. Before that, B, D and E cannot tell; see the README.
  *   The experiment never reuses a key with another payload.
  * - **crash points**: src/faults.ts. A crash inside an open transaction discards
@@ -21,7 +23,7 @@ import type pg from 'pg';
 import { CrashError } from '../faults.ts';
 import type { Crash } from '../faults.ts';
 
-export const DESIGNS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
+export const DESIGNS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
 export type Design = (typeof DESIGNS)[number];
 
 export interface PaymentRequest {
@@ -65,7 +67,13 @@ export interface DesignContext {
    */
   readonly charge: (request: PaymentRequest, forwardKey: boolean) => Promise<string>;
   /**
-   * How long a reservation (designs C and F) blocks other attempts before one
+   * Asks the provider for a charge it already accepted for `request.reference`,
+   * the oldest if several; `null` if none. Design G only. Throws
+   * {@link ProviderError} when the provider cannot answer.
+   */
+  readonly findCharge: (request: PaymentRequest) => Promise<string | null>;
+  /**
+   * How long a reservation (designs C, F and G) blocks other attempts before one
    * may take it over; `null` for never, which strands a request whose process
    * died after reserving.
    */
@@ -75,7 +83,7 @@ export interface DesignContext {
 /** Drops and recreates the API schema with the constraint `design` relies on, and no other. */
 export async function resetApiSchema(pool: pg.Pool, design: Design): Promise<void> {
   const keyIndex =
-    design === 'C' || design === 'D' || design === 'F'
+    design === 'C' || design === 'D' || design === 'F' || design === 'G'
       ? 'CREATE UNIQUE INDEX payments_key ON api.payments (idempotency_key);'
       : design === 'A'
         ? ''
@@ -91,7 +99,7 @@ export async function resetApiSchema(pool: pg.Pool, design: Design): Promise<voi
       status text NOT NULL CHECK (status IN ('pending', 'completed')),
       charge_id text,
       locked_until timestamptz,
-      -- Designs C and F: incremented on every takeover. Only the holder of the
+      -- Designs C, F and G: incremented on every takeover. Only the holder of the
       -- current generation may complete or release the reservation (fencing).
       generation integer NOT NULL DEFAULT 1,
       created_at timestamptz NOT NULL DEFAULT clock_timestamp()
@@ -111,13 +119,15 @@ export function handlePayment(
     case 'B':
       return checkThenInsert(context, withKey(request));
     case 'C':
-      return reserveFirst(context, withKey(request), false);
+      return reserveFirst(context, withKey(request), 'plain');
     case 'D':
       return transactionalInsert(context, withKey(request));
     case 'E':
       return advisoryLock(context, withKey(request));
     case 'F':
-      return reserveFirst(context, withKey(request), true);
+      return reserveFirst(context, withKey(request), 'forwardKey');
+    case 'G':
+      return reserveFirst(context, withKey(request), 'reconcile');
   }
 }
 
@@ -226,7 +236,20 @@ async function checkThenInsert({ pool, crash, charge }: DesignContext, request: 
 }
 
 /**
- * C (and F with `forwardKey`): reserve the key with a unique constraint, in its
+ * How a reservation-first design protects the provider when a reservation is
+ * taken over, i.e. when an earlier attempt may already have charged:
+ * - `plain` (C): it does not; the new holder charges again.
+ * - `forwardKey` (F): the key goes to the provider, which collapses repeats.
+ * - `reconcile` (G): the new holder asks the provider whether it already charged
+ *   this reference, and records that charge instead of making a new one. For
+ *   providers that do not honour keys but can be queried, a common production
+ *   answer. It is check-then-act against the provider: an earlier attempt whose
+ *   request has not reached the provider yet is not found, and charges later.
+ */
+type ProviderProtection = 'plain' | 'forwardKey' | 'reconcile';
+
+/**
+ * C (and F, G; see {@link ProviderProtection}): reserve the key with a unique constraint, in its
  * own committed statement, then charge, then record. A pending reservation blocks
  * other attempts (409) until its lease expires; then one attempt may take it over.
  * A provider failure expires the lease at once, so the client can retry right
@@ -241,21 +264,22 @@ async function checkThenInsert({ pool, crash, charge }: DesignContext, request: 
  * the key, lets the provider collapse them into one charge.
  */
 async function reserveFirst(
-  { pool, crash, charge, reservationTtlMs }: DesignContext,
+  { pool, crash, charge, findCharge, reservationTtlMs }: DesignContext,
   request: KeyedRequest,
-  forwardKey: boolean,
+  protection: ProviderProtection,
 ): Promise<Outcome> {
+  // A null TTL gives a null interval, and so a lease that never ends.
+  const ttlSeconds = reservationTtlMs === null ? null : reservationTtlMs / 1000;
   const lockedUntil =
-    reservationTtlMs === null
-      ? "'infinity'::timestamptz"
-      : `clock_timestamp() + make_interval(secs => ${String(reservationTtlMs / 1000)})`;
+    "COALESCE(clock_timestamp() + make_interval(secs => $1::float8), 'infinity'::timestamptz)";
   const reserved = await pool.query<{ id: string; generation: number }>(
     `INSERT INTO api.payments (idempotency_key, reference, amount, status, locked_until)
-     VALUES ($1, $2, $3, 'pending', ${lockedUntil})
+     VALUES ($2, $3, $4, 'pending', ${lockedUntil})
      ON CONFLICT (idempotency_key) DO NOTHING RETURNING id, generation`,
-    [request.key, request.reference, request.amount],
+    [ttlSeconds, request.key, request.reference, request.amount],
   );
   let held = single(reserved.rows);
+  let tookOver = false;
   if (held === undefined) {
     const row = single(
       (
@@ -282,20 +306,24 @@ async function reserveFirst(
     }
     const takenOver = await pool.query<{ id: string; generation: number }>(
       `UPDATE api.payments SET locked_until = ${lockedUntil}, generation = generation + 1
-       WHERE id = $1 AND status = 'pending' AND locked_until <= clock_timestamp()
+       WHERE id = $2 AND status = 'pending' AND locked_until <= clock_timestamp()
        RETURNING id, generation`,
-      [row.id],
+      [ttlSeconds, row.id],
     );
     held = single(takenOver.rows);
     if (held === undefined) {
       return inProgress;
     }
+    tookOver = true;
   }
   const { id, generation } = held;
   crash('after_reserve');
   let chargeId: string;
   try {
-    chargeId = await charge(request, forwardKey);
+    // Only a takeover can follow an earlier charge: every attempt reserves before
+    // it charges, so a fresh reservation means no attempt with this key charged.
+    const earlier = protection === 'reconcile' && tookOver ? await findCharge(request) : null;
+    chargeId = earlier ?? (await charge(request, protection === 'forwardKey'));
   } catch (error) {
     if (error instanceof ProviderError || error instanceof ProviderKeyReusedError) {
       await pool.query(

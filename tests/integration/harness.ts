@@ -21,6 +21,8 @@ export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://app:app@127.
 export interface HarnessOptions {
   readonly design: Design;
   readonly honourKeys?: boolean;
+  /** See `PspOptions.keyRetentionMs`. */
+  readonly keyRetentionMs?: number;
   readonly providerDelayMs?: number | ((requestNumber: number) => number);
   /** See `PspOptions.beforeRespond`. */
   readonly beforeProviderResponds?: (
@@ -39,6 +41,11 @@ export interface Harness {
   readonly charges: () => Promise<Map<string, number>>;
   /** Number of API connections waiting on a lock in Postgres right now. */
   readonly apiConnectionsWaitingOnLocks: () => Promise<number>;
+  /**
+   * Makes every idempotency key the provider holds `ms` milliseconds older, so a
+   * test decides whether a key has outlived `keyRetentionMs` without waiting.
+   */
+  readonly ageProviderKeys: (ms: number) => Promise<void>;
   /** The API's payment rows for a key: id, status, charge id. */
   readonly paymentRows: (
     key: string,
@@ -63,6 +70,7 @@ export async function startHarness(options: HarnessOptions): Promise<Harness> {
   const psp = createPspServer({
     pool: pspPool,
     honourKeys: options.honourKeys ?? false,
+    ...(options.keyRetentionMs === undefined ? {} : { keyRetentionMs: options.keyRetentionMs }),
     ...(options.providerDelayMs === undefined ? {} : { respondDelayMs: options.providerDelayMs }),
     ...(options.beforeProviderResponds === undefined
       ? {}
@@ -114,6 +122,12 @@ export async function startHarness(options: HarnessOptions): Promise<Harness> {
          WHERE application_name = 'api' AND wait_event_type = 'Lock'`,
       );
       return Number(rows[0]?.n ?? 0);
+    },
+    ageProviderKeys: async (ms) => {
+      await pspPool.query(
+        'UPDATE psp.idempotency SET created_at = created_at - make_interval(secs => $1::float8)',
+        [ms / 1000],
+      );
     },
     paymentRows: async (key) =>
       (

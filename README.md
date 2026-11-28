@@ -7,7 +7,9 @@ charges. Idempotency keys, unique constraints, outboxes and Kafka's
 "exactly-once" are the usual answers, and each covers some hops and not others.
 
 This experiment injects failures at every hop and counts what each design lets
-through. The main metric is simple and does not depend on the machine:
+through. The main metric is simple, and its definition does not depend on the
+machine (its value does, wherever a timeout or a lease races the provider's
+latency; those runs sweep the ratio instead of fixing one):
 
 > **charges at the payment provider per logical request.** The right answer is 1.
 
@@ -30,11 +32,16 @@ told to honour idempotency keys, like real providers do, or to ignore them.
 | D   | Transactional insert: insert the key, charge, record and commit in one transaction                                                      |
 | E   | Advisory lock on the key's hash for the whole call                                                                                      |
 | F   | C, plus the key forwarded to the provider                                                                                               |
+| G   | C, plus a lookup at the provider on takeover: if a charge for the reference exists, record it instead of charging                       |
+
+G is a common production answer when the provider does not honour keys but can be
+queried (search by reference or metadata). A takeover is the only moment an earlier
+attempt may have charged, so that is when G asks.
 
 A key identifies one payment, but how firmly each design holds that binding
 differs, and the weak designs are left weak on purpose. Every keyed design
-(B–F) refuses (422) a key reused with a different amount or reference **once a
-durable record of the key exists**. C and F create that record before charging
+(B–G) refuses (422) a key reused with a different amount or reference **once a
+durable record of the key exists**. C, F and G create that record before charging
 and keep it after an ambiguous provider failure (the lease is expired, not
 deleted); the provider fake also refuses a forwarded key with another payload,
 as real providers do. B, D and E have no record until a result is committed, so
@@ -108,6 +115,18 @@ Confidence: **certain** (follows from the design), **likely**, or **guess**.
 9. Deduplication in the consumer's Postgres transaction, plus the key forwarded
    to the provider, gives exactly one charge under every phase 2 fault. _Likely._
 
+Added on 2026-11-27, with design G and before its code:
+
+10. **G** gives one charge under every phase 1 fault where the earlier attempt's
+    charge reached the provider before the takeover's lookup, with a provider that
+    ignores keys. It charges twice when the earlier request is still in flight
+    (sent, not yet committed) at lookup time: the lookup is check-then-act against
+    the provider. Against a real provider whose search lags behind its writes, the
+    window grows by that lag. _Certain for the mechanism; how often is measured._
+11. **F** charges twice when a retry arrives after the provider has forgotten the
+    key, even with everything else working; G does not depend on key retention.
+    _Certain for the mechanism._
+
 ## Findings so far
 
 Recorded as they turn up, before the full runs.
@@ -137,10 +156,27 @@ Recorded as they turn up, before the full runs.
   provider retains the key and the client keeps the key stable across retries;
   exactly one also requires that some attempt eventually gets through. With no
   reservation expiry, F strands a request after a crash just as C does.
+- **Prediction 3 was incomplete.** "No design that lives only in Postgres avoids
+  both outcomes" holds, but G does not live only in Postgres: asking the provider on
+  takeover turns C's double charges after a crash or a late provider answer into
+  one, with a provider that ignores keys (mechanism tests). Its remaining window is
+  the in-flight request of prediction 10.
 - **"Whether the provider charged" is unknown for longer than it looks.** `fetch`
   resolves when the headers arrive, so a response cut off mid-body, or a body
   that is not a charge, must be treated like a timeout. An earlier version turned
   both into a 500.
+
+## Limits of the setup
+
+- **Kafka is a single KRaft node.** Enough for the outbox, offset commits,
+  rebalances and transactions; it cannot show leader elections, lost replicas or
+  `acks` settings, which change what "published" means.
+- **The provider fake answers lookups from the same database it writes to.** A real
+  provider's search can lag its writes, which widens G's window (prediction 10).
+- **Rates depend on the fault probabilities chosen.** The fault runner reports them
+  as functions of those probabilities, not as frequencies to expect in production.
+  The robust result is the mechanism: which design can produce a duplicate, and
+  under which fault.
 
 ## Running
 
@@ -163,7 +199,7 @@ native binary is never installed.
 
 - [x] Services and smoke tests: Postgres transactions, Kafka transactions
       (read_committed versus read_uncommitted), Toxiproxy latency.
-- [ ] Phase 1: payment provider fake, designs A–F, fault runner, results.
+- [ ] Phase 1: payment provider fake, designs A–G, fault runner, results.
 - [ ] Phase 2: outbox, consumer designs, Kafka faults, results.
 - [ ] Write-up.
 

@@ -46,6 +46,7 @@ describe('a retry after a success', () => {
     ['D', 1, true],
     ['E', 1, true],
     ['F', 1, true],
+    ['G', 1, true],
   ] as const)('design %s: %d charge(s), replayed: %s', async (design, charges, replayed) => {
     const h = await start({ design });
     const first = await h.pay(keyFor(design), 'ref-1');
@@ -116,9 +117,9 @@ describe('eight concurrent copies of one request', () => {
     expect(await chargesFor(h)).toBe(charges);
   });
 
-  // C and F: the winner's provider answer is held until the seven others have
+  // C, F and G: the winner's provider answer is held until the seven others have
   // been refused, so they were refused while the winner was still charging.
-  it.each(['C', 'F'] as const)(
+  it.each(['C', 'F', 'G'] as const)(
     'design %s: seven refused while one charges, 1 charge',
     async (design) => {
       let refused = 0;
@@ -199,6 +200,10 @@ describe('the process dies after the charge, before recording it, then the clien
     // F's guarantee needs the reservation to expire: with no expiry it strands the
     // request exactly like C, charged once and never answered.
     ['F', { reservationTtlMs: null, honourKeys: true }, 1, 409],
+    // G: the takeover asks the provider first, finds the charge and records it,
+    // with a provider that ignores keys. With no expiry it strands like C and F.
+    ['G', { reservationTtlMs: 0 }, 1, 201],
+    ['G', { reservationTtlMs: null }, 1, 409],
   ] as const)(
     'design %s %j: %d charge(s), retry answered %d',
     async (design, extra, charges, retryStatus) => {
@@ -222,6 +227,8 @@ describe('the process dies after reserving, before charging, then the client ret
     ['D', {}, 1, 201],
     ['E', {}, 1, 201],
     ['F', { reservationTtlMs: 0, honourKeys: true }, 1, 201],
+    // G: the takeover finds no charge for the reference, so it charges once.
+    ['G', { reservationTtlMs: 0 }, 1, 201],
   ] as const)(
     'design %s %j: %d charge(s), retry answered %d',
     async (design, extra, charges, retryStatus) => {
@@ -239,7 +246,8 @@ describe('the provider charges but answers after the API gave up, then the clien
   // without knowing a charge happened; later calls answer at once. Every design but
   // F treats the 502 as "nothing happened" (C releases its reservation, D and E
   // roll back), so the retry charges again. F forwards the key, and the provider
-  // returns the first charge.
+  // returns the first charge. G's 502 expires its lease, so the retry is a
+  // takeover: it asks the provider, finds the first charge and records it.
   it.each([
     ['A', {}, 2],
     ['B', {}, 2],
@@ -247,6 +255,7 @@ describe('the provider charges but answers after the API gave up, then the clien
     ['D', {}, 2],
     ['E', {}, 2],
     ['F', { honourKeys: true }, 1],
+    ['G', {}, 1],
   ] as const)('design %s %j: %d charge(s)', async (design, extra, charges) => {
     const h = await start({
       design,
@@ -271,6 +280,7 @@ describe('the process dies after recording, before answering, then the client re
     ['D', {}, 1, true],
     ['E', {}, 1, true],
     ['F', { honourKeys: true }, 1, true],
+    ['G', {}, 1, true],
   ] as const)(
     'design %s %j: %d charge(s), replayed: %s',
     async (design, extra, charges, replayed) => {
@@ -292,13 +302,68 @@ describe('the process dies after recording, before answering, then the client re
 describe('the idempotency key contract', () => {
   // One limit at the API boundary, the same for every design: a key the API
   // accepts is one the provider accepts when F forwards it.
-  it.each(['B', 'C', 'D', 'E', 'F'] as const)(
+  it.each(['B', 'C', 'D', 'E', 'F', 'G'] as const)(
     'design %s: 200 characters accepted, 201 refused',
     async (design) => {
       const h = await start({ design, honourKeys: design === 'F' });
       expect(statusOf(await h.pay('k'.repeat(200), 'ref-1'))).toBe(201);
       expect(statusOf(await h.pay('k'.repeat(201), 'ref-2'))).toBe(400);
       expect(await h.charges()).toEqual(new Map([['ref-1', 1]]));
+    },
+  );
+});
+
+describe('the provider forgets keys, then the client retries', () => {
+  // As above, the first provider call charges and the API gives up on it. The
+  // order of events is set by the test, not by timing: the provider's answer is
+  // held until the charge is known to be committed and the API has answered 502,
+  // and the key is then aged by two seconds in the provider's table. A provider
+  // that keeps keys for one second has forgotten F's key and charges again; one
+  // that keeps them for a minute has not. G does not rely on keys: its takeover
+  // finds the charge by reference.
+  it.each([
+    ['F', 60_000, 1],
+    ['F', 1_000, 2],
+    ['G', 1_000, 1],
+  ] as const)(
+    'design %s, keys kept %d ms, retry when the key is 2 s old: %d charge(s)',
+    async (design, keyRetentionMs, charges) => {
+      let firstChargeCommitted!: () => void;
+      const committed = new Promise<void>((resolve) => {
+        firstChargeCommitted = resolve;
+      });
+      let releaseFirstAnswer!: () => void;
+      const held = new Promise<'respond'>((resolve) => {
+        releaseFirstAnswer = () => {
+          resolve('respond');
+        };
+      });
+      const h = await start({
+        design,
+        honourKeys: true,
+        keyRetentionMs,
+        providerTimeoutMs: 100,
+        // Called after the charge is committed, before the provider answers.
+        beforeProviderResponds: (n) => {
+          if (n !== 1) {
+            return Promise.resolve('respond');
+          }
+          firstChargeCommitted();
+          return held;
+        },
+      });
+      try {
+        const first = h.pay(keyFor(design), 'ref-1');
+        await committed;
+        expect(statusOf(await first)).toBe(502);
+        expect(await chargesFor(h)).toBe(1);
+
+        await h.ageProviderKeys(2_000);
+        expect(statusOf(await h.pay(keyFor(design), 'ref-1'))).toBe(201);
+        expect(await chargesFor(h)).toBe(charges);
+      } finally {
+        releaseFirstAnswer();
+      }
     },
   );
 });

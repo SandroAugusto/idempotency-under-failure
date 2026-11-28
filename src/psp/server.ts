@@ -11,10 +11,18 @@
  * With `honourKeys`, a repeated `idempotencyKey` returns the original charge
  * instead of creating one, as real providers do; a key repeated with a different
  * amount or reference is refused with `422 { error: 'key_reused' }` and charges
- * nothing. Keys are kept forever, a stronger retention than any real provider
- * offers (README, "F's guarantee has conditions"). Without `honourKeys`, keys are
+ * nothing. By default keys are kept forever, a stronger retention than any real
+ * provider offers; `keyRetentionMs` makes a key reusable once it is that old,
+ * as when a provider prunes old keys (README, "F's guarantee has conditions").
+ * Without `honourKeys`, keys are
  * recorded and ignored. `respondDelayMs` delays the answer **after** the charge is
  * committed: the case where the provider charged and the caller timed out.
+ *
+ * `GET /charges?reference=…` answers `200 { chargeIds }`, oldest first: the
+ * charges accepted for that reference, as a provider's search by metadata would.
+ * Design G uses it to find out whether an earlier attempt already charged. It is
+ * read from the same database the charges are written to, so it never lags; a
+ * real provider's search may.
  */
 
 import { createServer } from 'node:http';
@@ -27,6 +35,11 @@ import { BadRequestError, amountField, readJsonObject, sendJson, textField } fro
 export interface PspOptions {
   readonly pool: pg.Pool;
   readonly honourKeys: boolean;
+  /**
+   * With `honourKeys`: how long a key is remembered, in milliseconds. After that,
+   * the same key charges again. Default: forever.
+   */
+  readonly keyRetentionMs?: number;
   /**
    * Delay after committing a charge, before answering, in milliseconds: a number,
    * or a function of the request's position (1 for the first request received).
@@ -62,7 +75,8 @@ export async function resetPspSchema(pool: pg.Pool): Promise<void> {
       key text PRIMARY KEY,
       reference text NOT NULL,
       amount bigint NOT NULL,
-      charge_id bigint REFERENCES psp.charges (id)
+      charge_id bigint REFERENCES psp.charges (id),
+      created_at timestamptz NOT NULL DEFAULT clock_timestamp()
     );
   `);
 }
@@ -76,6 +90,12 @@ export async function chargesPerReference(pool: pg.Pool): Promise<Map<string, nu
 }
 
 export function createPspServer(options: PspOptions): Server {
+  if (
+    options.keyRetentionMs !== undefined &&
+    !(Number.isFinite(options.keyRetentionMs) && options.keyRetentionMs >= 0)
+  ) {
+    throw new RangeError('keyRetentionMs must be a non-negative number');
+  }
   let received = 0;
   const delayFor = (n: number): number =>
     typeof options.respondDelayMs === 'function'
@@ -87,6 +107,15 @@ export function createPspServer(options: PspOptions): Server {
     const delayMs = delayFor(position);
     void (async () => {
       try {
+        const url = new URL(request.url ?? '/', 'http://psp');
+        if (request.method === 'GET' && url.pathname === '/charges') {
+          const reference = url.searchParams.get('reference');
+          if (reference === null || reference === '') {
+            throw new BadRequestError('reference is required');
+          }
+          sendJson(response, 200, { chargeIds: await chargesFor(options.pool, reference) });
+          return;
+        }
         if (request.method !== 'POST' || request.url !== '/charges') {
           sendJson(response, 404, { error: 'not_found' });
           return;
@@ -130,8 +159,17 @@ export function createPspServer(options: PspOptions): Server {
   });
 }
 
+/** Charge ids accepted for `reference`, oldest first. */
+async function chargesFor(pool: pg.Pool, reference: string): Promise<string[]> {
+  const { rows } = await pool.query<{ id: string }>(
+    'SELECT id FROM psp.charges WHERE reference = $1 ORDER BY id',
+    [reference],
+  );
+  return rows.map((r) => r.id);
+}
+
 async function charge(
-  { pool, honourKeys }: PspOptions,
+  { pool, honourKeys, keyRetentionMs }: PspOptions,
   { amount, reference, key }: { amount: number; reference: string; key: string | null },
 ): Promise<string> {
   if (!honourKeys || key === null) {
@@ -145,11 +183,17 @@ async function charge(
   try {
     await client.query('BEGIN');
     // A concurrent insert of the same key waits here until the first transaction
-    // ends, then conflicts: the second request sees the first one's charge.
+    // ends, then conflicts: the second request sees the first one's charge. A key
+    // older than the retention is claimed afresh, as if never seen.
     const claimed = await client.query(
       `INSERT INTO psp.idempotency (key, reference, amount) VALUES ($1, $2, $3)
-       ON CONFLICT (key) DO NOTHING RETURNING key`,
-      [key, reference, amount],
+       ON CONFLICT (key) DO UPDATE
+         SET reference = EXCLUDED.reference, amount = EXCLUDED.amount,
+             charge_id = NULL, created_at = clock_timestamp()
+         WHERE $4::float8 IS NOT NULL
+           AND psp.idempotency.created_at <= clock_timestamp() - make_interval(secs => $4::float8)
+       RETURNING key`,
+      [key, reference, amount, keyRetentionMs === undefined ? null : keyRetentionMs / 1000],
     );
     if (claimed.rowCount === 0) {
       const { rows } = await client.query<{ id: string; reference: string; amount: string }>(

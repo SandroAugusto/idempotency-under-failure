@@ -36,7 +36,8 @@ For automated and human security review of pull requests.
 - Plaintext Kafka listeners and a single-node cluster.
 - `process.kill(process.pid, 'SIGKILL')` and dropped connections in
   `src/faults.ts` and the servers: that is the fault injection.
-- Double charges in designs A to E. They are the subject of the experiment.
+- Double charges in the designs that allow them (README, "Design"). They are the
+  subject of the experiment.
 - `DROP SCHEMA … CASCADE` in the schema reset functions, against the local
   database.
 
