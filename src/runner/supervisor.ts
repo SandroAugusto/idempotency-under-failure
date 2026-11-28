@@ -40,6 +40,8 @@ export class ApiSupervisor {
   readonly #options: SupervisorOptions;
   #child: ChildProcess | undefined;
   #stopping = false;
+  /** Set when stop() itself killed the API after the grace period. */
+  #killedByStop = false;
   #stderr = '';
   #ready: Promise<void> = Promise.resolve();
 
@@ -75,6 +77,7 @@ export class ApiSupervisor {
     await new Promise<void>((resolve) => {
       const timer = setTimeout(() => {
         this.unexpectedExit ??= `API did not stop within ${String(graceMs)} ms and was killed: ${this.#stderr}`;
+        this.#killedByStop = true;
         child.kill('SIGKILL');
       }, graceMs);
       child.once('exit', () => {
@@ -128,13 +131,20 @@ export class ApiSupervisor {
     this.#ready.catch(() => undefined);
 
     child.once('exit', (code, signal) => {
-      if (this.#stopping) {
-        return;
-      }
       // A crash point needs a request, so it cannot fire before the API listens:
       // a death before that is a startup failure whatever the signal, and
       // restarting would only repeat it.
-      if (signal === 'SIGKILL' && listening) {
+      const crashed = signal === 'SIGKILL' && listening && !this.#killedByStop;
+      if (this.#stopping) {
+        // While draining, a handler can still reach a crash point. That is an
+        // injected crash like any other and is counted; the run is ending, so
+        // nothing is restarted. The kill stop() issues itself is not a crash.
+        if (crashed) {
+          this.crashes += 1;
+        }
+        return;
+      }
+      if (crashed) {
         this.crashes += 1;
         this.#spawn();
         return;

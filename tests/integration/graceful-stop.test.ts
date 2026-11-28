@@ -76,6 +76,61 @@ describe('graceful stop of the API process', () => {
     expect(payments.rows).toEqual([{ status: 'completed', charge_id: charges.rows[0]?.id }]);
   }, 20_000);
 
+  it('counts a crash point reached while draining, and restarts nothing', async () => {
+    const pool = new pg.Pool({ connectionString: DATABASE_URL, max: 5 });
+    cleanups.push(() => pool.end());
+    await resetPspSchema(pool);
+    await resetApiSchema(pool, 'B');
+
+    const psp = createPspServer({ pool, honourKeys: false, respondDelayMs: 600 });
+    await new Promise<void>((resolve) => psp.listen(0, '127.0.0.1', resolve));
+    cleanups.push(() => new Promise((resolve) => psp.close(resolve)));
+    const providerUrl = `http://127.0.0.1:${String((psp.address() as AddressInfo).port)}`;
+
+    const port = await freePort();
+    const supervisor = new ApiSupervisor({
+      port,
+      seed: 1,
+      stopGraceMs: 5_000,
+      env: {
+        DATABASE_URL,
+        DESIGN: 'B',
+        PROVIDER_URL: providerUrl,
+        PROVIDER_TIMEOUT_MS: '3000',
+        RESERVATION_TTL_MS: 'none',
+        CRASH_AT: 'after_charge',
+        CRASH_PROBABILITY: '1',
+      },
+    });
+    cleanups.push(() => supervisor.stop());
+    await supervisor.start();
+
+    // The client gives up; the handler reaches the crash point 600 ms later,
+    // after stop() has been called.
+    await expect(
+      fetch(`http://127.0.0.1:${String(port)}/payments`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'idempotency-key': 'key-crash' },
+        body: JSON.stringify({ amount: 1_000, reference: 'ref-crash' }),
+        signal: AbortSignal.timeout(150),
+      }),
+    ).rejects.toThrow();
+
+    await supervisor.stop();
+    expect(supervisor.crashes).toBe(1);
+    expect(supervisor.unexpectedExit).toBeUndefined();
+
+    // The crash did what a crash after the charge does: charged, nothing recorded.
+    const charges = await pool.query("SELECT 1 FROM psp.charges WHERE reference = 'ref-crash'");
+    const payments = await pool.query(
+      "SELECT 1 FROM api.payments WHERE idempotency_key = 'key-crash'",
+    );
+    expect(charges.rowCount).toBe(1);
+    expect(payments.rowCount).toBe(0);
+    // Not restarted: nothing listens on the port any more.
+    await expect(fetch(`http://127.0.0.1:${String(port)}/payments`)).rejects.toThrow();
+  }, 20_000);
+
   it('marks the run invalid when the API has to be killed to stop', async () => {
     const pool = new pg.Pool({ connectionString: DATABASE_URL, max: 5 });
     cleanups.push(() => pool.end());
