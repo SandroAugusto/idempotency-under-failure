@@ -187,6 +187,81 @@ Recorded as they turn up, before the full runs.
   The robust result is the mechanism: which design can produce a duplicate, and
   under which fault.
 
+## Phase 1 results
+
+One run of the matrix by the `Experiment` workflow: 500 logical requests per
+cell, 10 in flight at once, seed 1, on a GitHub-hosted runner with Postgres 17.
+Client policy: 8 attempts, 2 s per attempt, backoff from 100 ms to 2 s. Full
+report, with every scenario's settings: [`results/phase1-seed1.json`](./results/phase1-seed1.json).
+
+**Requests charged more than once, in percent of all requests:**
+
+| Fault                       |    A |    B |    C | C (no expiry) |    D |    E |    F |   G |
+| --------------------------- | ---: | ---: | ---: | ------------: | ---: | ---: | ---: | --: |
+| none                        |  0.0 |  0.0 |  0.0 |           0.0 |  0.0 |  0.0 |  0.0 | 0.0 |
+| crash after reserve         |  0.0 | 12.4 |  2.4 |           0.0 | 12.0 | 14.2 |  0.0 | 0.0 |
+| crash after charge          | 25.2 | 21.6 | 13.2 |           0.0 | 23.4 | 20.8 |  0.0 | 0.0 |
+| crash after record          | 25.2 | 12.4 |  6.0 |           0.0 | 13.0 | 12.6 |  0.0 | 0.0 |
+| slow provider               | 10.6 | 10.8 | 10.8 |          10.8 | 11.2 | 10.8 |  0.0 | 0.0 |
+| provider forgets keys       | 10.8 | 10.6 | 10.6 |          10.8 | 10.4 | 10.4 | 10.6 | 0.0 |
+| concurrent duplicates       | 29.8 | 29.8 |  0.0 |           0.0 |  0.0 |  0.0 |  0.0 | 0.0 |
+| lease shorter than provider | 20.4 | 21.6 | 21.0 |           0.0 |  0.0 |  0.0 |  0.0 | 0.0 |
+
+**Requests with no `201` by the end of the retry budget, in percent** (faults
+with none are left out):
+
+| Fault               |   A |   B |   C | C (no expiry) |   D |   E |   F |   G |
+| ------------------- | --: | --: | --: | ------------: | --: | --: | --: | --: |
+| crash after reserve | 0.0 | 1.4 | 2.2 |          14.8 | 1.4 | 1.0 | 1.4 | 2.0 |
+| crash after charge  | 1.0 | 0.8 | 1.4 |          14.4 | 1.0 | 1.8 | 1.8 | 1.2 |
+| crash after record  | 0.2 | 0.4 | 1.4 |           5.4 | 0.4 | 0.8 | 1.6 | 1.4 |
+
+No run recorded a payment that contradicts the provider's ledger, and none
+refused a request.
+
+How to read the crash columns: a `SIGKILL` takes down every request in flight,
+not only the one that reached the crash point. With 10 requests in flight, most
+of the damage of a crash is to the others, killed wherever they were. That is
+why "crash after reserve", a point before any charge, still shows double charges
+in B, D and E: the requests killed alongside had already charged.
+
+**Against the predictions:**
+
+- _Prediction 1._ **Held.** A charged twice for about one request in ten under the slow
+  provider, which is the share of provider answers that arrive after the API
+  gave up.
+- _Prediction 2._ **Half wrong.** B charged twice for every request that started as concurrent
+  copies (29.8 %), as predicted. "Never under sequential retries" was wrong:
+  under the slow provider B charged 10.8 % of requests twice with no
+  concurrency involved, because it keeps no record of an attempt whose provider
+  call failed. "More often as concurrency grows" was not tested: one
+  concurrency level.
+- _Prediction 3._ **Held.** With a lease, C charged 13.2 % of requests twice under a crash after
+  the charge; with no expiry it charged none twice and left 14.4 % stranded.
+- _Prediction 4._ **Wrong on crashes, not shown on latency.** D and E did not behave like C
+  under crashes: 23.4 % and 20.8 % charged twice against C's 13.2 %, since their
+  state dies with the transaction and the retry charges at once. They did avoid
+  the lease's own duplicates (0 % against C's 21.0 % when the lease is shorter
+  than the provider). The predicted cost of holding a lock through the provider
+  call did not show at this load: p99 under the slow provider was 1.1 s for
+  every design.
+- _Prediction 5._ **Held as "at most one", not "exactly one".** F charged no request twice
+  under any fault the prediction covered. Under crashes 1.4 % to 1.8 % of
+  requests ended the retry budget with no `201`, some of them never charged.
+  Under the fault added later, a provider that forgets keys, F charged 10.6 %
+  twice (prediction 11).
+- _Predictions 6 to 9._ Phase 2.
+- _Prediction 10._ **Held where it could be tested; its failure case was not exercised.** G charged no request twice under any fault. But the predicted
+  double charge needs an earlier request that is sent and not yet committed at
+  the provider when the takeover looks it up, and the provider fake commits
+  before it delays. No fault in the matrix opens that window, so G's 0.0 % does
+  not measure it.
+- _Prediction 11._ **Held.** With keys forgotten after 200 ms, F charged 10.6 % of
+  requests twice and G none.
+
+What one run does not give: an interval around any of these rates, or how they
+move with the seed, the concurrency or the retry policy.
+
 ## Running
 
 Requires Node.js 22.18+, pnpm 10 and Docker.
@@ -222,7 +297,9 @@ native binary is never installed.
       (read_committed versus read_uncommitted), Toxiproxy latency.
 - [x] Phase 1: payment provider fake, designs A–G, mechanism tests.
 - [x] Fault runner: subprocess API with real `SIGKILL` and restart, seeded faults, metrics.
-- [ ] Phase 1 results from the `Experiment` workflow.
+- [x] Phase 1 results from the `Experiment` workflow: one run, seed 1.
+- [ ] Phase 1 gaps: a fault that delays the provider before it commits (prediction
+      10's failure case), more seeds, more than one concurrency level.
 - [ ] Phase 2: outbox, consumer designs, Kafka faults, results.
 - [ ] Write-up.
 
