@@ -29,6 +29,8 @@ export interface SupervisorOptions {
    * Default 2000.
    */
   readonly stopGraceMs?: number;
+  /** The script to run as the API; defaults to src/api/main.ts. Tests pass a stand-in. */
+  readonly entry?: string;
 }
 
 export class ApiSupervisor {
@@ -89,7 +91,7 @@ export class ApiSupervisor {
   }
 
   #spawn(): void {
-    const child = spawn(process.execPath, [API_ENTRY], {
+    const child = spawn(process.execPath, [this.#options.entry ?? API_ENTRY], {
       env: {
         PATH: process.env.PATH ?? '',
         ...this.#options.env,
@@ -136,11 +138,17 @@ export class ApiSupervisor {
       // restarting would only repeat it.
       const crashed = signal === 'SIGKILL' && listening && !this.#killedByStop;
       if (this.#stopping) {
-        // While draining, a handler can still reach a crash point. That is an
-        // injected crash like any other and is counted; the run is ending, so
-        // nothing is restarted. The kill stop() issues itself is not a crash.
+        // Nothing is restarted while stopping, but the exit is still classified.
+        // While draining, a handler can reach a crash point: an injected crash
+        // like any other, and counted. The kill stop() issues itself has already
+        // been recorded. A clean stop is exit code 0 after the drain (or SIGTERM
+        // itself, before the API installed its handler). Anything else is the
+        // API failing while it drained, which can leave a charge unrecorded for
+        // a reason that is not the fault being measured.
         if (crashed) {
           this.crashes += 1;
+        } else if (!this.#killedByStop && code !== 0 && signal !== 'SIGTERM') {
+          this.unexpectedExit ??= `API exited with code ${String(code)}, signal ${String(signal)} while stopping: ${this.#stderr}`;
         }
         return;
       }
