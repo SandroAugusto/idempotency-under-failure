@@ -6,10 +6,12 @@
  * Shared vocabulary:
  * - **key**: the client's `Idempotency-Key`, one per logical request.
  * - **reference**: the logical request id, passed to the provider for counting
- *   only (see src/psp/server.ts); no design deduplicates on it.
+ *   only (see src/psp/server.ts); no design deduplicates on it when charging.
+ *   G alone reads it back: on a takeover it asks the provider for a charge with
+ *   this reference.
  * - **payload identity**: a key belongs to one payment. A keyed design refuses
  *   (422) a key reused with a different amount or reference once it holds a
- *   durable record of that key: C and F from the reservation on, B, D and E only
+ *   durable record of that key: C, F and G from the reservation on, B, D and E only
  *   from a committed result. Before that, B, D and E cannot tell; see the README.
  *   The experiment never reuses a key with another payload.
  * - **crash points**: src/faults.ts. A crash inside an open transaction discards
@@ -71,7 +73,7 @@ export interface DesignContext {
    */
   readonly findCharge: (request: PaymentRequest) => Promise<string | null>;
   /**
-   * How long a reservation (designs C and F) blocks other attempts before one
+   * How long a reservation (designs C, F and G) blocks other attempts before one
    * may take it over; `null` for never, which strands a request whose process
    * died after reserving.
    */
@@ -97,7 +99,7 @@ export async function resetApiSchema(pool: pg.Pool, design: Design): Promise<voi
       status text NOT NULL CHECK (status IN ('pending', 'completed')),
       charge_id text,
       locked_until timestamptz,
-      -- Designs C and F: incremented on every takeover. Only the holder of the
+      -- Designs C, F and G: incremented on every takeover. Only the holder of the
       -- current generation may complete or release the reservation (fencing).
       generation integer NOT NULL DEFAULT 1,
       created_at timestamptz NOT NULL DEFAULT clock_timestamp()

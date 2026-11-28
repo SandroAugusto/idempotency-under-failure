@@ -12,8 +12,9 @@ service. Two consequences shape every change and every review:
 
 - **The designs are specimens, not products.** A (no key) and B (check-then-insert)
   are meant to charge twice; C strands or double-charges after a crash; D and E
-  hold a lock across the provider call. Those behaviours are the result being
-  measured. Making a design safer than the pattern it stands for destroys the
+  hold a lock across the provider call; G asks the provider before charging again
+  and still misses a charge that has not reached it yet. Those behaviours are the
+  result being measured. Making a design safer than the pattern it stands for destroys the
   experiment.
 - **The worst defect is a wrong count that looks right**: a harness that hides a
   duplicate, a fault that does not fire, a metric with the wrong denominator. A
@@ -43,8 +44,11 @@ service. Two consequences shape every change and every review:
   README's design table and the tests change with it.
 - Do not report the intended weakness of a design as a bug ("B has a race", "A has
   no idempotency"). Report it only when the code no longer matches the pattern.
-- No design may deduplicate on `reference`. It exists so the provider's ledger can
-  be grouped by logical request, and for nothing else.
+- No design may deduplicate on `reference` when charging, and the provider fake
+  never does. It exists so the provider's ledger can be grouped by logical
+  request. The one reader is G, by definition: on a takeover it asks the provider
+  for a charge with this reference and records it instead of charging. Flag any
+  other use, and a lookup in G that runs anywhere but on a takeover.
 
 ### Ambiguous provider outcomes
 
@@ -55,7 +59,7 @@ service. Two consequences shape every change and every review:
   inside the same attempt.
 - The only definite "no charge" is the provider's 422 for a forwarded key reused
   with another payload (`ProviderKeyReusedError`).
-- C and F expire a reservation's lease after an ambiguous failure; they never
+- C, F and G expire a reservation's lease after an ambiguous failure; they never
   delete the row, because the row is what binds the key to its payload.
 
 ### Crash points
@@ -70,7 +74,7 @@ service. Two consequences shape every change and every review:
 ### Leases and fencing
 
 - Completing or releasing a reservation is conditional on the `generation` the
-  holder received. Flag an `UPDATE` or `DELETE` on `api.payments` in C or F that
+  holder received. Flag an `UPDATE` or `DELETE` on `api.payments` in C, F or G that
   is not.
 - Lease arithmetic uses the database clock (`clock_timestamp()`) on both sides of
   every comparison. Flag a comparison that mixes it with `Date.now()`.
