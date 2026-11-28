@@ -61,13 +61,14 @@ process killed (`SIGKILL`) at chosen points (after the charge, before recording;
 after publishing, before marking the outbox row; after processing, before the
 offset commit); provider slow or timing out _after_ charging; consumer group
 rebalance during processing; a provider that forgets idempotency keys after a
-retention period. Crash points are explicit in the code and selected by
+retention period; a provider request that is slow to _start_ charging, so that a
+retry finds nothing yet. Crash points are explicit in the code and selected by
 configuration, so every run can be reproduced.
 
 In phase 1 the only network between the API and the provider is one HTTP call,
 and its faults are injected at the provider fake itself: an answer delayed
-until after the API gave up, or cut off mid-body, always after the charge is
-committed. From the API's side that is what a slow or broken network looks
+until after the API gave up, or cut off mid-body, after the charge is
+committed; or a request held before it charges. From the API's side that is what a slow or broken network looks
 like, and it keeps the moment of the fault exact. Phase 2 has connections that
 no fake stands behind (the API and the consumer to Kafka and Postgres); their
 faults go through [Toxiproxy](https://github.com/Shopify/toxiproxy), which is

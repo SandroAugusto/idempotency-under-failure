@@ -367,3 +367,52 @@ describe('the provider forgets keys, then the client retries', () => {
     },
   );
 });
+
+describe('the retry arrives while the first request has not charged yet', () => {
+  // The first provider request arrives and is held before it charges; the API
+  // gives up on it (502). The retry then runs to the end, and only afterwards is
+  // the first request let through. G's takeover looks the reference up, finds
+  // nothing, and charges: its lookup is check-then-act against the provider
+  // (README, prediction 10). F's key makes the late request return the retry's
+  // charge instead. C has neither protection.
+  it.each([
+    ['C', 2],
+    ['F', 1],
+    ['G', 2],
+  ] as const)('design %s: %d charge(s)', async (design, charges) => {
+    let firstArrived!: () => void;
+    const arrived = new Promise<void>((resolve) => {
+      firstArrived = resolve;
+    });
+    let letFirstCharge!: () => void;
+    const held = new Promise<void>((resolve) => {
+      letFirstCharge = resolve;
+    });
+    const h = await start({
+      design,
+      honourKeys: true,
+      providerTimeoutMs: 100,
+      beforeProviderCharges: (n) => {
+        if (n !== 1) {
+          return Promise.resolve();
+        }
+        firstArrived();
+        return held;
+      },
+    });
+    try {
+      const first = h.pay(keyFor(design), 'ref-1');
+      await arrived;
+      expect(statusOf(await first)).toBe(502);
+      // Nothing is charged yet, and nothing can be found.
+      expect(await chargesFor(h)).toBe(0);
+
+      expect(statusOf(await h.pay(keyFor(design), 'ref-1'))).toBe(201);
+      expect(await chargesFor(h)).toBe(1);
+    } finally {
+      letFirstCharge();
+    }
+    await h.providerIdle();
+    expect(await chargesFor(h)).toBe(charges);
+  });
+});
