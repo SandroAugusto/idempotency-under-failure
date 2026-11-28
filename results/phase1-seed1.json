@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T01:20:34.685Z",
+  "generatedAt": "2026-11-28T01:44:08.934Z",
   "options": {
     "requests": 500,
     "concurrency": 10,
@@ -33,7 +33,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1763.78061,
+      "durationMs": 1828.907451,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -62,8 +62,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 16.88069699999994,
-          "p99": 181.709694
+          "p50": 18.60859199999993,
+          "p99": 113.79085699999996
         },
         "attempts": {
           "total": 500,
@@ -100,7 +100,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1753.7386929999998,
+      "durationMs": 1766.7580309999998,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -129,8 +129,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 18.400144000000182,
-          "p99": 123.59827600000017
+          "p50": 19.340670000000046,
+          "p99": 114.18930100000034
         },
         "attempts": {
           "total": 500,
@@ -167,7 +167,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1736.7053919999998,
+      "durationMs": 1750.9488350000001,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -196,8 +196,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 18.02073399999972,
-          "p99": 101.16063499999973
+          "p50": 18.422725999999784,
+          "p99": 91.17687100000012
         },
         "attempts": {
           "total": 500,
@@ -234,7 +234,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1859.856272,
+      "durationMs": 1714.2509770000006,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -263,8 +263,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 18.34333400000014,
-          "p99": 165.1382650000005
+          "p50": 17.856214999999793,
+          "p99": 128.4815149999995
         },
         "attempts": {
           "total": 500,
@@ -301,7 +301,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1824.062586000001,
+      "durationMs": 1803.5336499999994,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -330,8 +330,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 19.965517000000546,
-          "p99": 120.6758519999994
+          "p50": 19.89636100000007,
+          "p99": 104.56016
         },
         "attempts": {
           "total": 500,
@@ -368,7 +368,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1875.056756,
+      "durationMs": 1820.4159209999998,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -397,8 +397,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 20.53568599999926,
-          "p99": 132.17915399999947
+          "p50": 19.78451800000039,
+          "p99": 112.56945900000028
         },
         "attempts": {
           "total": 500,
@@ -435,7 +435,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 2225.1790220000003,
+      "durationMs": 2029.4359960000002,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -464,8 +464,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 25.691333000000668,
-          "p99": 208.98290799999995
+          "p50": 22.894827000000078,
+          "p99": 170.65742099999989
         },
         "attempts": {
           "total": 500,
@@ -502,7 +502,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1795.0661930000006,
+      "durationMs": 1692.1077229999992,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -531,8 +531,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 17.9935570000016,
-          "p99": 118.1619269999992
+          "p50": 16.93231999999989,
+          "p99": 86.04414600000018
         },
         "attempts": {
           "total": 500,
@@ -573,7 +573,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 1508.0990139999994,
+      "durationMs": 1464.8268370000005,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -602,8 +602,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 13.395512999999482,
-          "p99": 104.98640599999999
+          "p50": 13.366604999999254,
+          "p99": 106.43350999999893
         },
         "attempts": {
           "total": 500,
@@ -644,25 +644,26 @@
         }
       },
       "crashes": 69,
-      "durationMs": 19626.480723999997,
+      "durationMs": 21236.918515999998,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 62,
-          "rate": 0.124,
+          "duplicated": 57,
+          "rate": 0.114,
           "chargesHistogram": {
             "0": 4,
-            "1": 434,
-            "2": 55,
-            "3": 7
+            "1": 439,
+            "2": 53,
+            "3": 3,
+            "4": 1
           }
         },
         "liveness": {
-          "stranded": 7,
-          "rate": 0.014,
+          "stranded": 8,
+          "rate": 0.016,
           "strandedByCharges": {
             "zero": 4,
-            "one": 2,
+            "one": 3,
             "more": 1
           }
         },
@@ -670,21 +671,21 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 72
+          "orphanCharges": 66
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 19.54448400000183,
-          "p99": 2977.436593999999
+          "p50": 13.124346000000514,
+          "p99": 4892.199344000001
         },
         "attempts": {
-          "total": 1037,
+          "total": 957,
           "byOutcome": {
-            "paid": 477,
-            "dropped": 544,
-            "replayed": 16
+            "paid": 484,
+            "dropped": 465,
+            "replayed": 8
           }
         }
       }
@@ -720,16 +721,393 @@
         }
       },
       "crashes": 62,
-      "durationMs": 27572.823379,
+      "durationMs": 31703.512114000005,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 12,
-          "rate": 0.024,
+          "duplicated": 18,
+          "rate": 0.036,
+          "chargesHistogram": {
+            "0": 7,
+            "1": 475,
+            "2": 18
+          }
+        },
+        "liveness": {
+          "stranded": 11,
+          "rate": 0.022,
+          "strandedByCharges": {
+            "zero": 7,
+            "one": 3,
+            "more": 1
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 22
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 10.124869999999646,
+          "p99": 5759.8469479999985
+        },
+        "attempts": {
+          "total": 951,
+          "byOutcome": {
+            "paid": 486,
+            "dropped": 270,
+            "replayed": 3,
+            "in_progress": 192
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "C (no expiry)",
+        "design": "C",
+        "fault": "crash-after-reserve",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "crash": {
+          "point": "after_reserve",
+          "probability": 0.1
+        },
+        "provider": {
+          "baseDelayMs": 5
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": null
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 56,
+      "durationMs": 45912.21624699999,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 0,
+          "rate": 0,
+          "chargesHistogram": {
+            "0": 65,
+            "1": 435
+          }
+        },
+        "liveness": {
+          "stranded": 80,
+          "rate": 0.16,
+          "strandedByCharges": {
+            "zero": 65,
+            "one": 15,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 15
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 9.597987000001012,
+          "p99": 209.91635799998767
+        },
+        "attempts": {
+          "total": 1087,
+          "byOutcome": {
+            "paid": 418,
+            "dropped": 272,
+            "replayed": 2,
+            "in_progress": 395
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "D",
+        "design": "D",
+        "fault": "crash-after-reserve",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "crash": {
+          "point": "after_reserve",
+          "probability": 0.1
+        },
+        "provider": {
+          "baseDelayMs": 5
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 68,
+      "durationMs": 20999.527787999992,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 55,
+          "rate": 0.11,
+          "chargesHistogram": {
+            "0": 3,
+            "1": 442,
+            "2": 50,
+            "3": 5
+          }
+        },
+        "liveness": {
+          "stranded": 9,
+          "rate": 0.018,
+          "strandedByCharges": {
+            "zero": 3,
+            "one": 4,
+            "more": 2
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 66
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 14.990162000001874,
+          "p99": 5028.782722999997
+        },
+        "attempts": {
+          "total": 963,
+          "byOutcome": {
+            "paid": 488,
+            "dropped": 472,
+            "replayed": 3
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "E",
+        "design": "E",
+        "fault": "crash-after-reserve",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "crash": {
+          "point": "after_reserve",
+          "probability": 0.1
+        },
+        "provider": {
+          "baseDelayMs": 5
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 67,
+      "durationMs": 19791.613929000014,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 44,
+          "rate": 0.088,
+          "chargesHistogram": {
+            "0": 2,
+            "1": 454,
+            "2": 35,
+            "3": 9
+          }
+        },
+        "liveness": {
+          "stranded": 4,
+          "rate": 0.008,
+          "strandedByCharges": {
+            "zero": 2,
+            "one": 0,
+            "more": 2
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 55
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 15.447408000007272,
+          "p99": 5588.72293399999
+        },
+        "attempts": {
+          "total": 941,
+          "byOutcome": {
+            "paid": 491,
+            "dropped": 445,
+            "replayed": 5
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "F",
+        "design": "F",
+        "fault": "crash-after-reserve",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "crash": {
+          "point": "after_reserve",
+          "probability": 0.1
+        },
+        "provider": {
+          "baseDelayMs": 5
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 62,
+      "durationMs": 30406.907359000004,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 0,
+          "rate": 0,
+          "chargesHistogram": {
+            "0": 7,
+            "1": 493
+          }
+        },
+        "liveness": {
+          "stranded": 10,
+          "rate": 0.02,
+          "strandedByCharges": {
+            "zero": 7,
+            "one": 3,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 3
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 10.81516399999964,
+          "p99": 5147.762519999989
+        },
+        "attempts": {
+          "total": 965,
+          "byOutcome": {
+            "paid": 487,
+            "dropped": 289,
+            "replayed": 3,
+            "in_progress": 186
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "G",
+        "design": "G",
+        "fault": "crash-after-reserve",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "crash": {
+          "point": "after_reserve",
+          "probability": 0.1
+        },
+        "provider": {
+          "baseDelayMs": 5
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 61,
+      "durationMs": 29197.07951500002,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 0,
+          "rate": 0,
           "chargesHistogram": {
             "0": 6,
-            "1": 482,
-            "2": 12
+            "1": 494
           }
         },
         "liveness": {
@@ -745,399 +1123,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 17
+          "orphanCharges": 5
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 10.383056999999098,
-          "p99": 5003.27792
+          "p50": 10.639040000009118,
+          "p99": 5511.26177099999
         },
         "attempts": {
-          "total": 928,
+          "total": 952,
           "byOutcome": {
             "paid": 486,
-            "dropped": 260,
+            "dropped": 298,
             "replayed": 3,
-            "in_progress": 179
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "C (no expiry)",
-        "design": "C",
-        "fault": "crash-after-reserve",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "crash": {
-          "point": "after_reserve",
-          "probability": 0.1
-        },
-        "provider": {
-          "baseDelayMs": 5
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": null
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 56,
-      "durationMs": 44672.22904699999,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 0,
-          "rate": 0,
-          "chargesHistogram": {
-            "0": 59,
-            "1": 441
-          }
-        },
-        "liveness": {
-          "stranded": 74,
-          "rate": 0.148,
-          "strandedByCharges": {
-            "zero": 59,
-            "one": 15,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 15
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 10.019213000006857,
-          "p99": 273.67128900000534
-        },
-        "attempts": {
-          "total": 1048,
-          "byOutcome": {
-            "paid": 423,
-            "dropped": 251,
-            "in_progress": 371,
-            "replayed": 3
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "D",
-        "design": "D",
-        "fault": "crash-after-reserve",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "crash": {
-          "point": "after_reserve",
-          "probability": 0.1
-        },
-        "provider": {
-          "baseDelayMs": 5
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": 2000
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 69,
-      "durationMs": 21373.67627499999,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 60,
-          "rate": 0.12,
-          "chargesHistogram": {
-            "0": 4,
-            "1": 436,
-            "2": 58,
-            "3": 2
-          }
-        },
-        "liveness": {
-          "stranded": 7,
-          "rate": 0.014,
-          "strandedByCharges": {
-            "zero": 4,
-            "one": 3,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 65
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 17.447976000010385,
-          "p99": 4406.2757760000095
-        },
-        "attempts": {
-          "total": 1003,
-          "byOutcome": {
-            "paid": 485,
-            "dropped": 510,
-            "replayed": 8
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "E",
-        "design": "E",
-        "fault": "crash-after-reserve",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "crash": {
-          "point": "after_reserve",
-          "probability": 0.1
-        },
-        "provider": {
-          "baseDelayMs": 5
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": 2000
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 71,
-      "durationMs": 20767.54980200001,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 71,
-          "rate": 0.142,
-          "chargesHistogram": {
-            "0": 2,
-            "1": 427,
-            "2": 64,
-            "3": 7
-          }
-        },
-        "liveness": {
-          "stranded": 5,
-          "rate": 0.01,
-          "strandedByCharges": {
-            "zero": 2,
-            "one": 2,
-            "more": 1
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 81
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 22.193309000023874,
-          "p99": 5018.978582000011
-        },
-        "attempts": {
-          "total": 1017,
-          "byOutcome": {
-            "paid": 484,
-            "dropped": 522,
-            "replayed": 11
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "F",
-        "design": "F",
-        "fault": "crash-after-reserve",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "crash": {
-          "point": "after_reserve",
-          "probability": 0.1
-        },
-        "provider": {
-          "baseDelayMs": 5
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": 2000
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 62,
-      "durationMs": 29318.36540400001,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 0,
-          "rate": 0,
-          "chargesHistogram": {
-            "0": 3,
-            "1": 497
-          }
-        },
-        "liveness": {
-          "stranded": 7,
-          "rate": 0.014,
-          "strandedByCharges": {
-            "zero": 3,
-            "one": 4,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 4
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 11.322901999985334,
-          "p99": 5147.3943000000145
-        },
-        "attempts": {
-          "total": 981,
-          "byOutcome": {
-            "paid": 490,
-            "dropped": 287,
-            "replayed": 3,
-            "in_progress": 201
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "G",
-        "design": "G",
-        "fault": "crash-after-reserve",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "crash": {
-          "point": "after_reserve",
-          "probability": 0.1
-        },
-        "provider": {
-          "baseDelayMs": 5
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": 2000
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 62,
-      "durationMs": 31743.95270699999,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 0,
-          "rate": 0,
-          "chargesHistogram": {
-            "0": 8,
-            "1": 492
-          }
-        },
-        "liveness": {
-          "stranded": 10,
-          "rate": 0.02,
-          "strandedByCharges": {
-            "zero": 8,
-            "one": 2,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 2
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 10.803316000004997,
-          "p99": 5713.429123000009
-        },
-        "attempts": {
-          "total": 954,
-          "byOutcome": {
-            "paid": 488,
-            "dropped": 276,
-            "in_progress": 188,
-            "replayed": 2
+            "in_progress": 165
           }
         }
       }
@@ -1173,25 +1174,26 @@
         }
       },
       "crashes": 62,
-      "durationMs": 17779.24841900001,
+      "durationMs": 18128.94154,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 126,
-          "rate": 0.252,
+          "duplicated": 135,
+          "rate": 0.27,
           "chargesHistogram": {
-            "1": 374,
-            "2": 97,
+            "1": 365,
+            "2": 103,
             "3": 27,
-            "4": 2
+            "4": 4,
+            "5": 1
           }
         },
         "liveness": {
-          "stranded": 5,
-          "rate": 0.01,
+          "stranded": 4,
+          "rate": 0.008,
           "strandedByCharges": {
             "zero": 0,
-            "one": 2,
+            "one": 1,
             "more": 3
           }
         },
@@ -1199,20 +1201,20 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 140
+          "orphanCharges": 157
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 14.896440000011353,
-          "p99": 5717.5927240000165
+          "p50": 14.839581000007456,
+          "p99": 4048.4253069999977
         },
         "attempts": {
-          "total": 961,
+          "total": 989,
           "byOutcome": {
-            "paid": 495,
-            "dropped": 466
+            "paid": 496,
+            "dropped": 493
           }
         }
       }
@@ -1248,48 +1250,48 @@
         }
       },
       "crashes": 60,
-      "durationMs": 18615.910436000006,
+      "durationMs": 18088.072071000002,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 108,
-          "rate": 0.216,
+          "duplicated": 109,
+          "rate": 0.218,
           "chargesHistogram": {
-            "1": 392,
-            "2": 81,
-            "3": 25,
-            "4": 1,
-            "5": 1
+            "0": 1,
+            "1": 390,
+            "2": 93,
+            "3": 15,
+            "4": 1
           }
         },
         "liveness": {
           "stranded": 4,
           "rate": 0.008,
           "strandedByCharges": {
-            "zero": 0,
+            "zero": 1,
             "one": 0,
-            "more": 4
+            "more": 3
           }
         },
         "refused": 0,
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 142
+          "orphanCharges": 129
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 20.088228999986313,
-          "p99": 4983.689683000004
+          "p50": 14.949036000005435,
+          "p99": 4276.791770999989
         },
         "attempts": {
-          "total": 974,
+          "total": 953,
           "byOutcome": {
-            "paid": 480,
-            "dropped": 478,
-            "replayed": 16
+            "paid": 486,
+            "dropped": 457,
+            "replayed": 10
           }
         }
       }
@@ -1325,48 +1327,47 @@
         }
       },
       "crashes": 60,
-      "durationMs": 27972.99754599997,
+      "durationMs": 29231.475516000006,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 66,
-          "rate": 0.132,
+          "duplicated": 67,
+          "rate": 0.134,
           "chargesHistogram": {
-            "0": 1,
             "1": 433,
             "2": 63,
-            "3": 3
+            "3": 4
           }
         },
         "liveness": {
-          "stranded": 7,
-          "rate": 0.014,
+          "stranded": 8,
+          "rate": 0.016,
           "strandedByCharges": {
-            "zero": 1,
-            "one": 2,
-            "more": 4
+            "zero": 0,
+            "one": 3,
+            "more": 5
           }
         },
         "refused": 0,
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 75
+          "orphanCharges": 79
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 11.753004999976838,
-          "p99": 5038.726063000009
+          "p50": 9.759950999985449,
+          "p99": 5395.228226000036
         },
         "attempts": {
-          "total": 935,
+          "total": 948,
           "byOutcome": {
-            "paid": 487,
-            "dropped": 265,
-            "replayed": 6,
-            "in_progress": 177
+            "paid": 485,
+            "dropped": 288,
+            "replayed": 7,
+            "in_progress": 168
           }
         }
       }
@@ -1402,23 +1403,23 @@
         }
       },
       "crashes": 56,
-      "durationMs": 43958.295092000044,
+      "durationMs": 46835.08556799998,
       "metrics": {
         "requests": 500,
         "safety": {
           "duplicated": 0,
           "rate": 0,
           "chargesHistogram": {
-            "0": 5,
-            "1": 495
+            "0": 6,
+            "1": 494
           }
         },
         "liveness": {
-          "stranded": 72,
-          "rate": 0.144,
+          "stranded": 78,
+          "rate": 0.156,
           "strandedByCharges": {
-            "zero": 5,
-            "one": 67,
+            "zero": 6,
+            "one": 72,
             "more": 0
           }
         },
@@ -1426,22 +1427,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 67
+          "orphanCharges": 72
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 10.373466999968514,
-          "p99": 284.4144399999641
+          "p50": 9.631313999998383,
+          "p99": 582.8565149999922
         },
         "attempts": {
-          "total": 1055,
+          "total": 1101,
           "byOutcome": {
-            "paid": 421,
-            "dropped": 283,
-            "replayed": 7,
-            "in_progress": 344
+            "paid": 414,
+            "dropped": 298,
+            "replayed": 8,
+            "in_progress": 381
           }
         }
       }
@@ -1477,46 +1478,46 @@
         }
       },
       "crashes": 61,
-      "durationMs": 19686.239512,
+      "durationMs": 18629.064083999954,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 117,
-          "rate": 0.234,
+          "duplicated": 109,
+          "rate": 0.218,
           "chargesHistogram": {
-            "1": 383,
-            "2": 103,
-            "3": 13,
-            "4": 1
+            "1": 391,
+            "2": 90,
+            "3": 17,
+            "4": 2
           }
         },
         "liveness": {
-          "stranded": 5,
-          "rate": 0.01,
+          "stranded": 2,
+          "rate": 0.004,
           "strandedByCharges": {
             "zero": 0,
-            "one": 1,
-            "more": 4
+            "one": 0,
+            "more": 2
           }
         },
         "refused": 0,
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 137
+          "orphanCharges": 132
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 20.25423400005093,
-          "p99": 5211.937296000018
+          "p50": 16.080377999984194,
+          "p99": 5555.047045000014
         },
         "attempts": {
-          "total": 964,
+          "total": 938,
           "byOutcome": {
-            "paid": 488,
-            "dropped": 469,
+            "paid": 491,
+            "dropped": 440,
             "replayed": 7
           }
         }
@@ -1553,48 +1554,47 @@
         }
       },
       "crashes": 61,
-      "durationMs": 20951.735340000014,
+      "durationMs": 18001.720394000004,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 104,
-          "rate": 0.208,
+          "duplicated": 110,
+          "rate": 0.22,
           "chargesHistogram": {
             "0": 1,
-            "1": 395,
-            "2": 82,
-            "3": 19,
-            "4": 3
+            "1": 389,
+            "2": 91,
+            "3": 19
           }
         },
         "liveness": {
-          "stranded": 9,
-          "rate": 0.018,
+          "stranded": 5,
+          "rate": 0.01,
           "strandedByCharges": {
             "zero": 1,
-            "one": 2,
-            "more": 6
+            "one": 3,
+            "more": 1
           }
         },
         "refused": 0,
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 137
+          "orphanCharges": 133
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 26.17204000003403,
-          "p99": 2870.5258380000014
+          "p50": 19.02080100000603,
+          "p99": 4114.713158000028
         },
         "attempts": {
-          "total": 994,
+          "total": 973,
           "byOutcome": {
-            "paid": 482,
-            "dropped": 503,
-            "replayed": 9
+            "paid": 487,
+            "dropped": 478,
+            "replayed": 8
           }
         }
       }
@@ -1630,7 +1630,7 @@
         }
       },
       "crashes": 60,
-      "durationMs": 28782.01359700004,
+      "durationMs": 28636.943495000014,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -1641,11 +1641,11 @@
           }
         },
         "liveness": {
-          "stranded": 9,
-          "rate": 0.018,
+          "stranded": 7,
+          "rate": 0.014,
           "strandedByCharges": {
             "zero": 0,
-            "one": 9,
+            "one": 7,
             "more": 0
           }
         },
@@ -1653,22 +1653,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 9
+          "orphanCharges": 7
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 11.52067600004375,
-          "p99": 5735.82313699997
+          "p50": 10.759985999960918,
+          "p99": 5502.783699000021
         },
         "attempts": {
-          "total": 939,
+          "total": 948,
           "byOutcome": {
-            "paid": 484,
-            "dropped": 262,
+            "paid": 486,
+            "dropped": 277,
             "replayed": 7,
-            "in_progress": 186
+            "in_progress": 178
           }
         }
       }
@@ -1704,7 +1704,7 @@
         }
       },
       "crashes": 60,
-      "durationMs": 27717.61776200001,
+      "durationMs": 29997.47840600001,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -1716,11 +1716,11 @@
           }
         },
         "liveness": {
-          "stranded": 6,
-          "rate": 0.012,
+          "stranded": 9,
+          "rate": 0.018,
           "strandedByCharges": {
             "zero": 1,
-            "one": 5,
+            "one": 8,
             "more": 0
           }
         },
@@ -1728,22 +1728,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 5
+          "orphanCharges": 8
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 11.077309000014793,
-          "p99": 5908.113206000009
+          "p50": 10.08223800000269,
+          "p99": 5710.625052999996
         },
         "attempts": {
-          "total": 936,
+          "total": 952,
           "byOutcome": {
-            "paid": 486,
-            "dropped": 261,
-            "replayed": 8,
-            "in_progress": 181
+            "paid": 488,
+            "dropped": 272,
+            "in_progress": 189,
+            "replayed": 3
           }
         }
       }
@@ -1779,46 +1779,46 @@
         }
       },
       "crashes": 60,
-      "durationMs": 17556.325905000034,
+      "durationMs": 17365.076173999987,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 126,
-          "rate": 0.252,
+          "duplicated": 121,
+          "rate": 0.242,
           "chargesHistogram": {
-            "1": 374,
-            "2": 94,
-            "3": 26,
-            "4": 6
+            "1": 379,
+            "2": 90,
+            "3": 27,
+            "4": 4
           }
         },
         "liveness": {
-          "stranded": 1,
-          "rate": 0.002,
+          "stranded": 3,
+          "rate": 0.006,
           "strandedByCharges": {
             "zero": 0,
-            "one": 1,
-            "more": 0
+            "one": 0,
+            "more": 3
           }
         },
         "refused": 0,
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 90
+          "orphanCharges": 85
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 12.410039000038523,
-          "p99": 5288.025938000006
+          "p50": 13.779177000047639,
+          "p99": 4138.512854999979
         },
         "attempts": {
           "total": 943,
           "byOutcome": {
-            "paid": 499,
-            "dropped": 444
+            "paid": 497,
+            "dropped": 446
           }
         }
       }
@@ -1854,46 +1854,47 @@
         }
       },
       "crashes": 56,
-      "durationMs": 16343.154938000022,
+      "durationMs": 16563.232198999962,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 62,
-          "rate": 0.124,
+          "duplicated": 66,
+          "rate": 0.132,
           "chargesHistogram": {
-            "1": 438,
-            "2": 57,
-            "3": 5
+            "0": 2,
+            "1": 432,
+            "2": 63,
+            "3": 3
           }
         },
         "liveness": {
-          "stranded": 2,
-          "rate": 0.004,
+          "stranded": 4,
+          "rate": 0.008,
           "strandedByCharges": {
-            "zero": 0,
-            "one": 0,
-            "more": 2
+            "zero": 2,
+            "one": 1,
+            "more": 1
           }
         },
         "refused": 0,
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 67
+          "orphanCharges": 70
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 16.8737770000007,
-          "p99": 4253.016900999995
+          "p50": 18.322535999992397,
+          "p99": 4299.505795000005
         },
         "attempts": {
-          "total": 959,
+          "total": 960,
           "byOutcome": {
             "paid": 420,
-            "dropped": 461,
-            "replayed": 78
+            "dropped": 464,
+            "replayed": 76
           }
         }
       }
@@ -1929,23 +1930,25 @@
         }
       },
       "crashes": 56,
-      "durationMs": 19055.444655,
+      "durationMs": 20083.375485000026,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 30,
-          "rate": 0.06,
+          "duplicated": 36,
+          "rate": 0.072,
           "chargesHistogram": {
-            "1": 470,
-            "2": 30
+            "0": 1,
+            "1": 463,
+            "2": 35,
+            "3": 1
           }
         },
         "liveness": {
-          "stranded": 7,
-          "rate": 0.014,
+          "stranded": 3,
+          "rate": 0.006,
           "strandedByCharges": {
-            "zero": 0,
-            "one": 6,
+            "zero": 1,
+            "one": 1,
             "more": 1
           }
         },
@@ -1953,22 +1956,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 36
+          "orphanCharges": 39
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 12.244924000056926,
-          "p99": 3941.426248999953
+          "p50": 12.084473000024445,
+          "p99": 5151.623603999964
         },
         "attempts": {
-          "total": 885,
+          "total": 879,
           "byOutcome": {
-            "paid": 429,
-            "dropped": 313,
-            "replayed": 64,
-            "in_progress": 79
+            "paid": 436,
+            "dropped": 287,
+            "replayed": 61,
+            "in_progress": 95
           }
         }
       }
@@ -2004,23 +2007,23 @@
         }
       },
       "crashes": 55,
-      "durationMs": 20162.585685000056,
+      "durationMs": 21686.613945999998,
       "metrics": {
         "requests": 500,
         "safety": {
           "duplicated": 0,
           "rate": 0,
           "chargesHistogram": {
-            "0": 7,
-            "1": 493
+            "0": 5,
+            "1": 495
           }
         },
         "liveness": {
           "stranded": 27,
           "rate": 0.054,
           "strandedByCharges": {
-            "zero": 7,
-            "one": 20,
+            "zero": 5,
+            "one": 22,
             "more": 0
           }
         },
@@ -2028,22 +2031,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 20
+          "orphanCharges": 22
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 11.16541600000346,
-          "p99": 1077.614094999968
+          "p50": 10.327923999982886,
+          "p99": 690.7361290000263
         },
         "attempts": {
-          "total": 855,
+          "total": 841,
           "byOutcome": {
-            "paid": 410,
-            "dropped": 275,
-            "replayed": 63,
-            "in_progress": 107
+            "paid": 416,
+            "dropped": 273,
+            "replayed": 57,
+            "in_progress": 95
           }
         }
       }
@@ -2079,46 +2082,47 @@
         }
       },
       "crashes": 56,
-      "durationMs": 16244.071047000005,
+      "durationMs": 16705.500688,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 65,
-          "rate": 0.13,
+          "duplicated": 52,
+          "rate": 0.104,
           "chargesHistogram": {
-            "1": 435,
-            "2": 58,
-            "3": 7
+            "0": 1,
+            "1": 447,
+            "2": 47,
+            "3": 5
           }
         },
         "liveness": {
-          "stranded": 2,
-          "rate": 0.004,
+          "stranded": 6,
+          "rate": 0.012,
           "strandedByCharges": {
-            "zero": 0,
-            "one": 0,
-            "more": 2
+            "zero": 1,
+            "one": 5,
+            "more": 0
           }
         },
         "refused": 0,
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 73
+          "orphanCharges": 59
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 18.60817700001644,
-          "p99": 5659.652063999965
+          "p50": 21.22843199997442,
+          "p99": 3784.1220249999897
         },
         "attempts": {
-          "total": 957,
+          "total": 976,
           "byOutcome": {
-            "paid": 434,
-            "dropped": 459,
-            "replayed": 64
+            "paid": 424,
+            "dropped": 482,
+            "replayed": 70
           }
         }
       }
@@ -2154,25 +2158,27 @@
         }
       },
       "crashes": 56,
-      "durationMs": 16674.238815999997,
+      "durationMs": 17334.845891000004,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 63,
-          "rate": 0.126,
+          "duplicated": 54,
+          "rate": 0.108,
           "chargesHistogram": {
-            "1": 437,
-            "2": 62,
-            "3": 1
+            "0": 2,
+            "1": 444,
+            "2": 45,
+            "3": 8,
+            "4": 1
           }
         },
         "liveness": {
-          "stranded": 4,
-          "rate": 0.008,
+          "stranded": 8,
+          "rate": 0.016,
           "strandedByCharges": {
-            "zero": 0,
-            "one": 2,
-            "more": 2
+            "zero": 2,
+            "one": 3,
+            "more": 3
           }
         },
         "refused": 0,
@@ -2185,15 +2191,15 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 20.835611999966204,
-          "p99": 4166.379350000003
+          "p50": 18.193035000003874,
+          "p99": 4010.7059799999697
         },
         "attempts": {
-          "total": 964,
+          "total": 929,
           "byOutcome": {
-            "paid": 428,
-            "dropped": 468,
-            "replayed": 68
+            "paid": 434,
+            "dropped": 437,
+            "replayed": 58
           }
         }
       }
@@ -2229,22 +2235,23 @@
         }
       },
       "crashes": 56,
-      "durationMs": 19615.064348999993,
+      "durationMs": 19789.561920000007,
       "metrics": {
         "requests": 500,
         "safety": {
           "duplicated": 0,
           "rate": 0,
           "chargesHistogram": {
-            "1": 500
+            "0": 1,
+            "1": 499
           }
         },
         "liveness": {
-          "stranded": 8,
-          "rate": 0.016,
+          "stranded": 7,
+          "rate": 0.014,
           "strandedByCharges": {
-            "zero": 0,
-            "one": 8,
+            "zero": 1,
+            "one": 6,
             "more": 0
           }
         },
@@ -2252,22 +2259,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 6
+          "orphanCharges": 4
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 16.323942000046372,
-          "p99": 4426.879055000027
+          "p50": 14.459932000027038,
+          "p99": 5182.842853000038
         },
         "attempts": {
-          "total": 899,
+          "total": 890,
           "byOutcome": {
-            "paid": 427,
-            "dropped": 329,
-            "replayed": 65,
-            "in_progress": 78
+            "paid": 433,
+            "dropped": 316,
+            "replayed": 60,
+            "in_progress": 81
           }
         }
       }
@@ -2303,23 +2310,23 @@
         }
       },
       "crashes": 56,
-      "durationMs": 19946.074827000033,
+      "durationMs": 19032.765835999977,
       "metrics": {
         "requests": 500,
         "safety": {
           "duplicated": 0,
           "rate": 0,
           "chargesHistogram": {
-            "0": 1,
-            "1": 499
+            "0": 2,
+            "1": 498
           }
         },
         "liveness": {
-          "stranded": 7,
-          "rate": 0.014,
+          "stranded": 5,
+          "rate": 0.01,
           "strandedByCharges": {
-            "zero": 1,
-            "one": 6,
+            "zero": 2,
+            "one": 3,
             "more": 0
           }
         },
@@ -2327,22 +2334,22 @@
         "ledger": {
           "recordedUnknownCharge": 0,
           "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 3
+          "orphanCharges": 1
         },
         "replay": {
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 12.62373099999968,
-          "p99": 4684.608823999995
+          "p50": 12.248539000051096,
+          "p99": 5110.547556999954
         },
         "attempts": {
-          "total": 876,
+          "total": 868,
           "byOutcome": {
-            "paid": 431,
-            "dropped": 304,
-            "replayed": 62,
-            "in_progress": 79
+            "paid": 436,
+            "dropped": 313,
+            "replayed": 59,
+            "in_progress": 60
           }
         }
       }
@@ -2378,16 +2385,16 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7808.832129999995,
+      "durationMs": 8114.9880620000185,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 53,
-          "rate": 0.106,
+          "duplicated": 55,
+          "rate": 0.11,
           "chargesHistogram": {
-            "1": 447,
-            "2": 49,
-            "3": 4
+            "1": 445,
+            "2": 53,
+            "3": 2
           }
         },
         "liveness": {
@@ -2409,8 +2416,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.383900999906473,
-          "p99": 1107.4583639999619
+          "p50": 7.598940999945626,
+          "p99": 1102.853800999932
         },
         "attempts": {
           "total": 557,
@@ -2452,7 +2459,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7936.029542000033,
+      "durationMs": 8159.605050000013,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -2483,8 +2490,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.89509700005874,
-          "p99": 1108.1466569999466
+          "p50": 8.551673999987543,
+          "p99": 1105.625296000042
         },
         "attempts": {
           "total": 557,
@@ -2526,155 +2533,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7882.162649999955,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 54,
-          "rate": 0.108,
-          "chargesHistogram": {
-            "1": 446,
-            "2": 51,
-            "3": 3
-          }
-        },
-        "liveness": {
-          "stranded": 0,
-          "rate": 0,
-          "strandedByCharges": {
-            "zero": 0,
-            "one": 0,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 57
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 9.249393000034615,
-          "p99": 1109.5502299999353
-        },
-        "attempts": {
-          "total": 557,
-          "byOutcome": {
-            "paid": 500,
-            "provider_failed": 57
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "C (no expiry)",
-        "design": "C",
-        "fault": "slow-provider",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "provider": {
-          "baseDelayMs": 5,
-          "slow": {
-            "probability": 0.1,
-            "delayMs": 1500
-          }
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": null
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 0,
-      "durationMs": 7862.977605000022,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 54,
-          "rate": 0.108,
-          "chargesHistogram": {
-            "1": 446,
-            "2": 51,
-            "3": 3
-          }
-        },
-        "liveness": {
-          "stranded": 0,
-          "rate": 0,
-          "strandedByCharges": {
-            "zero": 0,
-            "one": 0,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 57
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 9.212997999973595,
-          "p99": 1113.4232560000382
-        },
-        "attempts": {
-          "total": 557,
-          "byOutcome": {
-            "paid": 500,
-            "provider_failed": 57
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "D",
-        "design": "D",
-        "fault": "slow-provider",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "provider": {
-          "baseDelayMs": 5,
-          "slow": {
-            "probability": 0.1,
-            "delayMs": 1500
-          }
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": 2000
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 0,
-      "durationMs": 7923.265608000103,
+      "durationMs": 8182.821884999983,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -2705,8 +2564,156 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.864948999951594,
-          "p99": 1114.2549920000602
+          "p50": 8.632829000009224,
+          "p99": 1107.259281000006
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "C (no expiry)",
+        "design": "C",
+        "fault": "slow-provider",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          }
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": null
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8236.862716999953,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 52,
+          "rate": 0.104,
+          "chargesHistogram": {
+            "1": 448,
+            "2": 47,
+            "3": 5
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.576118999975733,
+          "p99": 1172.4374870000174
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "D",
+        "design": "D",
+        "fault": "slow-provider",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          }
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8277.927240999998,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 54,
+          "rate": 0.108,
+          "chargesHistogram": {
+            "1": 446,
+            "2": 51,
+            "3": 3
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.9223869999405,
+          "p99": 1107.5920110000297
         },
         "attempts": {
           "total": 557,
@@ -2748,16 +2755,16 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7986.107738999999,
+      "durationMs": 8228.106031000032,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 54,
-          "rate": 0.108,
+          "duplicated": 53,
+          "rate": 0.106,
           "chargesHistogram": {
-            "1": 446,
-            "2": 51,
-            "3": 3
+            "1": 447,
+            "2": 49,
+            "3": 4
           }
         },
         "liveness": {
@@ -2779,8 +2786,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.112598999985494,
-          "p99": 1111.0612209999235
+          "p50": 9.052215000032447,
+          "p99": 1117.2233100000303
         },
         "attempts": {
           "total": 557,
@@ -2822,7 +2829,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7990.393063999945,
+      "durationMs": 8343.675347000011,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -2851,8 +2858,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 10.105010999948718,
-          "p99": 1112.5487389999907
+          "p50": 10.254259999957867,
+          "p99": 1155.600289999973
         },
         "attempts": {
           "total": 557,
@@ -2894,7 +2901,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7565.151011000038,
+      "durationMs": 8088.76324999996,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -2923,8 +2930,606 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.3111730000237,
-          "p99": 1100.411099000019
+          "p50": 9.148967999964952,
+          "p99": 1101.491098999977
+        },
+        "attempts": {
+          "total": 555,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 55
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "A",
+        "design": "A",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8116.71689400007,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 54,
+          "rate": 0.108,
+          "chargesHistogram": {
+            "1": 446,
+            "2": 51,
+            "3": 3
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 7.7027009999146685,
+          "p99": 1105.78386700002
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "B",
+        "design": "B",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8182.682201000047,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 52,
+          "rate": 0.104,
+          "chargesHistogram": {
+            "1": 448,
+            "2": 47,
+            "3": 5
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.767539000022225,
+          "p99": 1174.3586659999564
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "C",
+        "design": "C",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8173.026843999978,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 54,
+          "rate": 0.108,
+          "chargesHistogram": {
+            "1": 446,
+            "2": 51,
+            "3": 3
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.46346200001426,
+          "p99": 1110.5957959999796
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "C (no expiry)",
+        "design": "C",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": null
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8207.63794200006,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 56,
+          "rate": 0.112,
+          "chargesHistogram": {
+            "1": 444,
+            "2": 55,
+            "3": 1
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.768619999988005,
+          "p99": 1111.2835770000238
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "D",
+        "design": "D",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8239.161045000073,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 53,
+          "rate": 0.106,
+          "chargesHistogram": {
+            "1": 447,
+            "2": 49,
+            "3": 4
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 9.062868999899365,
+          "p99": 1131.6196459999774
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "E",
+        "design": "E",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8247.007039000047,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 55,
+          "rate": 0.11,
+          "chargesHistogram": {
+            "1": 445,
+            "2": 53,
+            "3": 2
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 9.271212999941781,
+          "p99": 1113.072106000036
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "F",
+        "design": "F",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8276.52152300009,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 53,
+          "rate": 0.106,
+          "chargesHistogram": {
+            "1": 447,
+            "2": 49,
+            "3": 4
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 9.981578999897465,
+          "p99": 1112.2297630000394
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "G",
+        "design": "G",
+        "fault": "provider-forgets-keys",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500
+          },
+          "keyRetentionMs": 200
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8027.936614999897,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 0,
+          "rate": 0,
+          "chargesHistogram": {
+            "1": 500
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 0
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.924496000050567,
+          "p99": 1101.683837999939
         },
         "attempts": {
           "total": 552,
@@ -2939,7 +3544,7 @@
       "scenario": {
         "variant": "A",
         "design": "A",
-        "fault": "provider-forgets-keys",
+        "fault": "provider-slow-to-commit",
         "requests": 500,
         "concurrency": 10,
         "seed": 1,
@@ -2951,9 +3556,9 @@
           "baseDelayMs": 5,
           "slow": {
             "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
         },
         "api": {
           "providerTimeoutMs": 1000,
@@ -2967,7 +3572,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7731.446033000015,
+      "durationMs": 8114.340196000063,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -2998,8 +3603,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 7.862981999991462,
-          "p99": 1107.0097469999455
+          "p50": 7.754548999946564,
+          "p99": 1106.8553459999384
         },
         "attempts": {
           "total": 557,
@@ -3014,7 +3619,7 @@
       "scenario": {
         "variant": "B",
         "design": "B",
-        "fault": "provider-forgets-keys",
+        "fault": "provider-slow-to-commit",
         "requests": 500,
         "concurrency": 10,
         "seed": 1,
@@ -3026,9 +3631,9 @@
           "baseDelayMs": 5,
           "slow": {
             "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
         },
         "api": {
           "providerTimeoutMs": 1000,
@@ -3042,16 +3647,17 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7795.921595999971,
+      "durationMs": 8165.501137000043,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 53,
-          "rate": 0.106,
+          "duplicated": 54,
+          "rate": 0.108,
           "chargesHistogram": {
-            "1": 447,
-            "2": 49,
-            "3": 4
+            "1": 446,
+            "2": 52,
+            "3": 1,
+            "4": 1
           }
         },
         "liveness": {
@@ -3073,8 +3679,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.245135999983177,
-          "p99": 1121.443751999992
+          "p50": 8.599073000019416,
+          "p99": 1105.594803999993
         },
         "attempts": {
           "total": 557,
@@ -3089,7 +3695,7 @@
       "scenario": {
         "variant": "C",
         "design": "C",
-        "fault": "provider-forgets-keys",
+        "fault": "provider-slow-to-commit",
         "requests": 500,
         "concurrency": 10,
         "seed": 1,
@@ -3101,9 +3707,9 @@
           "baseDelayMs": 5,
           "slow": {
             "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
         },
         "api": {
           "providerTimeoutMs": 1000,
@@ -3117,82 +3723,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7836.365035000024,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 53,
-          "rate": 0.106,
-          "chargesHistogram": {
-            "1": 447,
-            "2": 49,
-            "3": 4
-          }
-        },
-        "liveness": {
-          "stranded": 0,
-          "rate": 0,
-          "strandedByCharges": {
-            "zero": 0,
-            "one": 0,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 57
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 9.060540999984369,
-          "p99": 1115.453096000012
-        },
-        "attempts": {
-          "total": 557,
-          "byOutcome": {
-            "paid": 500,
-            "provider_failed": 57
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "C (no expiry)",
-        "design": "C",
-        "fault": "provider-forgets-keys",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "provider": {
-          "baseDelayMs": 5,
-          "slow": {
-            "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": null
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 0,
-      "durationMs": 7953.0817069999175,
+      "durationMs": 8210.651729999925,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3223,8 +3754,83 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.212612999952398,
-          "p99": 1113.125841000001
+          "p50": 8.706713999970816,
+          "p99": 1106.9953189999796
+        },
+        "attempts": {
+          "total": 557,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "C (no expiry)",
+        "design": "C",
+        "fault": "provider-slow-to-commit",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": null
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8186.873090000008,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 55,
+          "rate": 0.11,
+          "chargesHistogram": {
+            "1": 445,
+            "2": 53,
+            "3": 2
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 57
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.602481000008993,
+          "p99": 1109.6834350000136
         },
         "attempts": {
           "total": 557,
@@ -3239,7 +3845,7 @@
       "scenario": {
         "variant": "D",
         "design": "D",
-        "fault": "provider-forgets-keys",
+        "fault": "provider-slow-to-commit",
         "requests": 500,
         "concurrency": 10,
         "seed": 1,
@@ -3251,9 +3857,9 @@
           "baseDelayMs": 5,
           "slow": {
             "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
         },
         "api": {
           "providerTimeoutMs": 1000,
@@ -3267,16 +3873,16 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7943.61426599999,
+      "durationMs": 8221.856886999914,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 52,
-          "rate": 0.104,
+          "duplicated": 55,
+          "rate": 0.11,
           "chargesHistogram": {
-            "1": 448,
-            "2": 47,
-            "3": 5
+            "1": 445,
+            "2": 53,
+            "3": 2
           }
         },
         "liveness": {
@@ -3298,8 +3904,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.610910000046715,
-          "p99": 1187.3385250000283
+          "p50": 8.981434000073932,
+          "p99": 1112.0831910000416
         },
         "attempts": {
           "total": 557,
@@ -3314,7 +3920,7 @@
       "scenario": {
         "variant": "E",
         "design": "E",
-        "fault": "provider-forgets-keys",
+        "fault": "provider-slow-to-commit",
         "requests": 500,
         "concurrency": 10,
         "seed": 1,
@@ -3326,9 +3932,9 @@
           "baseDelayMs": 5,
           "slow": {
             "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
         },
         "api": {
           "providerTimeoutMs": 1000,
@@ -3342,16 +3948,16 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7848.993102999986,
+      "durationMs": 8259.597848000005,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 52,
-          "rate": 0.104,
+          "duplicated": 51,
+          "rate": 0.102,
           "chargesHistogram": {
-            "1": 448,
-            "2": 47,
-            "3": 5
+            "1": 449,
+            "2": 45,
+            "3": 6
           }
         },
         "liveness": {
@@ -3373,8 +3979,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.176226999959908,
-          "p99": 1168.6924270000309
+          "p50": 9.061774999951012,
+          "p99": 2198.953928000061
         },
         "attempts": {
           "total": 557,
@@ -3389,7 +3995,7 @@
       "scenario": {
         "variant": "F",
         "design": "F",
-        "fault": "provider-forgets-keys",
+        "fault": "provider-slow-to-commit",
         "requests": 500,
         "concurrency": 10,
         "seed": 1,
@@ -3401,9 +4007,9 @@
           "baseDelayMs": 5,
           "slow": {
             "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
         },
         "api": {
           "providerTimeoutMs": 1000,
@@ -3417,82 +4023,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 7975.578340000007,
-      "metrics": {
-        "requests": 500,
-        "safety": {
-          "duplicated": 53,
-          "rate": 0.106,
-          "chargesHistogram": {
-            "1": 447,
-            "2": 49,
-            "3": 4
-          }
-        },
-        "liveness": {
-          "stranded": 0,
-          "rate": 0,
-          "strandedByCharges": {
-            "zero": 0,
-            "one": 0,
-            "more": 0
-          }
-        },
-        "refused": 0,
-        "ledger": {
-          "recordedUnknownCharge": 0,
-          "recordedOtherRequestsCharge": 0,
-          "orphanCharges": 57
-        },
-        "replay": {
-          "inconsistent": 0
-        },
-        "latencyMs": {
-          "p50": 9.90719700010959,
-          "p99": 1116.2662489999784
-        },
-        "attempts": {
-          "total": 557,
-          "byOutcome": {
-            "paid": 500,
-            "provider_failed": 57
-          }
-        }
-      }
-    },
-    {
-      "scenario": {
-        "variant": "G",
-        "design": "G",
-        "fault": "provider-forgets-keys",
-        "requests": 500,
-        "concurrency": 10,
-        "seed": 1,
-        "duplicates": {
-          "probability": 0,
-          "copies": 1
-        },
-        "provider": {
-          "baseDelayMs": 5,
-          "slow": {
-            "probability": 0.1,
-            "delayMs": 1500
-          },
-          "keyRetentionMs": 200
-        },
-        "api": {
-          "providerTimeoutMs": 1000,
-          "reservationTtlMs": 2000
-        },
-        "client": {
-          "maxAttempts": 8,
-          "attemptTimeoutMs": 2000,
-          "backoffBaseMs": 100,
-          "backoffMaxMs": 2000
-        }
-      },
-      "crashes": 0,
-      "durationMs": 7647.351011999999,
+      "durationMs": 8285.914635999943,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3521,14 +4052,88 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.12211900006514,
-          "p99": 1104.5144650000148
+          "p50": 10.341119000106119,
+          "p99": 1106.9729839999927
         },
         "attempts": {
-          "total": 553,
+          "total": 557,
           "byOutcome": {
             "paid": 500,
-            "provider_failed": 53
+            "provider_failed": 57
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "variant": "G",
+        "design": "G",
+        "fault": "provider-slow-to-commit",
+        "requests": 500,
+        "concurrency": 10,
+        "seed": 1,
+        "duplicates": {
+          "probability": 0,
+          "copies": 1
+        },
+        "provider": {
+          "baseDelayMs": 5,
+          "slow": {
+            "probability": 0.1,
+            "delayMs": 1500,
+            "beforeCommit": true
+          }
+        },
+        "api": {
+          "providerTimeoutMs": 1000,
+          "reservationTtlMs": 2000
+        },
+        "client": {
+          "maxAttempts": 8,
+          "attemptTimeoutMs": 2000,
+          "backoffBaseMs": 100,
+          "backoffMaxMs": 2000
+        }
+      },
+      "crashes": 0,
+      "durationMs": 8256.229191999999,
+      "metrics": {
+        "requests": 500,
+        "safety": {
+          "duplicated": 53,
+          "rate": 0.106,
+          "chargesHistogram": {
+            "1": 447,
+            "2": 53
+          }
+        },
+        "liveness": {
+          "stranded": 0,
+          "rate": 0,
+          "strandedByCharges": {
+            "zero": 0,
+            "one": 0,
+            "more": 0
+          }
+        },
+        "refused": 0,
+        "ledger": {
+          "recordedUnknownCharge": 0,
+          "recordedOtherRequestsCharge": 0,
+          "orphanCharges": 53
+        },
+        "replay": {
+          "inconsistent": 0
+        },
+        "latencyMs": {
+          "p50": 8.682357000070624,
+          "p99": 1143.4446299999254
+        },
+        "attempts": {
+          "total": 558,
+          "byOutcome": {
+            "paid": 500,
+            "provider_failed": 58
           }
         }
       }
@@ -3560,7 +4165,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3595.965835000039,
+      "durationMs": 3610.3585129999556,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3590,8 +4195,8 @@
           "inconsistent": 149
         },
         "latencyMs": {
-          "p50": 53.279343000031076,
-          "p99": 180.73497799993493
+          "p50": 53.86085199995432,
+          "p99": 157.09287099994253
         },
         "attempts": {
           "total": 798,
@@ -3628,7 +4233,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3747.8826030000346,
+      "durationMs": 3691.4386449999874,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3658,8 +4263,8 @@
           "inconsistent": 149
         },
         "latencyMs": {
-          "p50": 55.78467899991665,
-          "p99": 197.44021699996665
+          "p50": 55.922158999950625,
+          "p99": 150.6085530000273
         },
         "attempts": {
           "total": 798,
@@ -3696,7 +4301,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3665.1700689999852,
+      "durationMs": 3509.978552000015,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3725,8 +4330,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 54.85862499999348,
-          "p99": 199.54862000001594
+          "p50": 53.88275500002783,
+          "p99": 130.56656399997883
         },
         "attempts": {
           "total": 798,
@@ -3764,7 +4369,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3573.7986890000757,
+      "durationMs": 3592.682411000016,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3793,8 +4398,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 54.108416000031866,
-          "p99": 153.96678200003225
+          "p50": 53.920862000086345,
+          "p99": 133.93652300001122
         },
         "attempts": {
           "total": 798,
@@ -3832,7 +4437,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3761.175017999951,
+      "durationMs": 3601.498793000006,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3861,8 +4466,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 56.03254499996547,
-          "p99": 157.44152899994515
+          "p50": 54.25977500004228,
+          "p99": 146.41340600000694
         },
         "attempts": {
           "total": 798,
@@ -3900,7 +4505,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3715.0159839999396,
+      "durationMs": 3603.0956579999765,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3929,8 +4534,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 55.319309999933466,
-          "p99": 177.2141909999773
+          "p50": 54.158987000002526,
+          "p99": 148.7434110000031
         },
         "attempts": {
           "total": 798,
@@ -3968,7 +4573,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3714.1145569999935,
+      "durationMs": 3678.2596360000316,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -3997,8 +4602,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 56.86480399989523,
-          "p99": 166.24997999996413
+          "p50": 57.16560099995695,
+          "p99": 160.12901800009422
         },
         "attempts": {
           "total": 798,
@@ -4036,7 +4641,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 3565.8577600000426,
+      "durationMs": 3544.9929029999766,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -4065,8 +4670,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 53.838955000042915,
-          "p99": 158.61340999999084
+          "p50": 53.80586100008804,
+          "p99": 152.51553400000557
         },
         "attempts": {
           "total": 798,
@@ -4108,19 +4713,19 @@
         }
       },
       "crashes": 0,
-      "durationMs": 12671.226532,
+      "durationMs": 12484.570995000075,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 102,
-          "rate": 0.204,
+          "duplicated": 103,
+          "rate": 0.206,
           "chargesHistogram": {
-            "1": 398,
-            "2": 80,
-            "3": 16,
-            "4": 4,
-            "5": 1,
-            "6": 1
+            "1": 397,
+            "2": 84,
+            "3": 13,
+            "4": 3,
+            "5": 2,
+            "7": 1
           }
         },
         "liveness": {
@@ -4142,8 +4747,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 7.439632999943569,
-          "p99": 2043.7272110000486
+          "p50": 7.3528020000085235,
+          "p99": 1942.4279259999748
         },
         "attempts": {
           "total": 633,
@@ -4185,15 +4790,15 @@
         }
       },
       "crashes": 0,
-      "durationMs": 12425.821502999985,
+      "durationMs": 12198.356126999948,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 108,
-          "rate": 0.216,
+          "duplicated": 107,
+          "rate": 0.214,
           "chargesHistogram": {
-            "1": 392,
-            "2": 108
+            "1": 393,
+            "2": 107
           }
         },
         "liveness": {
@@ -4215,13 +4820,13 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.419057999970391,
-          "p99": 1244.259808999952
+          "p50": 8.109376000007614,
+          "p99": 1252.9070119999815
         },
         "attempts": {
-          "total": 630,
+          "total": 629,
           "byOutcome": {
-            "timeout": 130,
+            "timeout": 129,
             "paid": 478,
             "replayed": 22
           }
@@ -4259,17 +4864,17 @@
         }
       },
       "crashes": 0,
-      "durationMs": 12682.104662999976,
+      "durationMs": 12184.381826999946,
       "metrics": {
         "requests": 500,
         "safety": {
-          "duplicated": 105,
-          "rate": 0.21,
+          "duplicated": 106,
+          "rate": 0.212,
           "chargesHistogram": {
-            "1": 395,
-            "2": 84,
-            "3": 18,
-            "4": 3
+            "1": 394,
+            "2": 85,
+            "3": 19,
+            "4": 2
           }
         },
         "liveness": {
@@ -4291,14 +4896,14 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.143063999945298,
-          "p99": 1283.721825000015
+          "p50": 8.075808999943547,
+          "p99": 1259.310576000018
         },
         "attempts": {
           "total": 632,
           "byOutcome": {
-            "timeout": 132,
             "paid": 497,
+            "timeout": 132,
             "replayed": 3
           }
         }
@@ -4335,7 +4940,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 14826.810581999947,
+      "durationMs": 14795.244889000081,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -4364,8 +4969,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.038276000064798,
-          "p99": 1111.7778450000333
+          "p50": 8.014485999941826,
+          "p99": 1109.498609000002
         },
         "attempts": {
           "total": 815,
@@ -4409,7 +5014,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 12693.727030999959,
+      "durationMs": 12715.241651999997,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -4438,8 +5043,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.16234399995301,
-          "p99": 813.337305999943
+          "p50": 10.122331000049599,
+          "p99": 816.6915009999648
         },
         "attempts": {
           "total": 605,
@@ -4482,7 +5087,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 12519.674425000092,
+      "durationMs": 12526.642928999965,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -4511,8 +5116,8 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.94750800007023,
-          "p99": 817.075366999954
+          "p50": 9.570446999976411,
+          "p99": 818.7001179999206
         },
         "attempts": {
           "total": 605,
@@ -4555,7 +5160,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 12305.426674999995,
+      "durationMs": 12200.953942999942,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -4584,14 +5189,14 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 9.122847000020556,
-          "p99": 1294.3331089999992
+          "p50": 9.621884000021964,
+          "p99": 1276.4501109999837
         },
         "attempts": {
           "total": 632,
           "byOutcome": {
-            "timeout": 132,
             "paid": 497,
+            "timeout": 132,
             "replayed": 3
           }
         }
@@ -4628,7 +5233,7 @@
         }
       },
       "crashes": 0,
-      "durationMs": 10264.942689999938,
+      "durationMs": 10863.29675800004,
       "metrics": {
         "requests": 500,
         "safety": {
@@ -4657,14 +5262,14 @@
           "inconsistent": 0
         },
         "latencyMs": {
-          "p50": 8.22850000008475,
-          "p99": 600.2272410000442
+          "p50": 8.615194000070915,
+          "p99": 601.5399309999775
         },
         "attempts": {
-          "total": 603,
+          "total": 612,
           "byOutcome": {
-            "paid": 500,
-            "timeout": 103
+            "timeout": 112,
+            "paid": 500
           }
         }
       }
