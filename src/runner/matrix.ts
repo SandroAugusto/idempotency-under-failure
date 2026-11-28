@@ -66,6 +66,32 @@ export const FAULTS: Readonly<Record<string, FaultSettings>> = {
     duplicates: { probability: 0, copies: 1 },
     provider: { baseDelayMs: 5, slow: { probability: 0.1, delayMs: 1_500 } },
   },
+  /**
+   * The slow-provider fault against a provider that forgets idempotency keys
+   * after 200 ms. A slow answer arrives 1.5 s after the charge and the API gives
+   * up at 1 s, so every retry of such a request reaches the provider when its key
+   * is already forgotten (README, prediction 11).
+   */
+  'provider-forgets-keys': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: {
+      baseDelayMs: 5,
+      slow: { probability: 0.1, delayMs: 1_500 },
+      keyRetentionMs: 200,
+    },
+  },
+  /**
+   * One provider request in ten takes 1.5 s to **start** charging, and the API
+   * gives up at 1 s. A retry then finds no charge at the provider, although one
+   * is on its way: the check-then-act window of a lookup (README, prediction 10).
+   */
+  'provider-slow-to-commit': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: {
+      baseDelayMs: 5,
+      slow: { probability: 0.1, delayMs: 1_500, beforeCommit: true },
+    },
+  },
   /** Three in ten requests start as three concurrent copies. */
   'concurrent-duplicates': {
     duplicates: { probability: 0.3, copies: 3 },

@@ -23,7 +23,7 @@ import pg from 'pg';
 import { resetApiSchema } from '../api/designs.ts';
 import type { Design } from '../api/designs.ts';
 import type { CrashPlan } from '../faults.ts';
-import { createPspServer, resetPspSchema } from '../psp/server.ts';
+import { createPspServer, providerIdle, resetPspSchema } from '../psp/server.ts';
 import { seededRandom } from '../random.ts';
 import { runRequest } from './client.ts';
 import type { RequestResult, RetryPolicy } from './client.ts';
@@ -47,8 +47,22 @@ export interface Scenario {
   readonly provider: {
     /** Delay of every provider answer, after the charge is committed. */
     readonly baseDelayMs: number;
-    /** Share of provider answers delayed by `delayMs` instead. */
-    readonly slow?: { readonly probability: number; readonly delayMs: number };
+    /**
+     * Share of provider requests that take `delayMs`. By default the charge is
+     * committed at once and the answer is late. With `beforeCommit`, the request
+     * waits that long **before** charging: for the caller the same silence, but
+     * the charge does not exist yet when a retry looks for it.
+     */
+    readonly slow?: {
+      readonly probability: number;
+      readonly delayMs: number;
+      readonly beforeCommit?: boolean;
+    };
+    /**
+     * How long the provider remembers an idempotency key, in milliseconds;
+     * forever when absent. Real providers forget keys after a retention period.
+     */
+    readonly keyRetentionMs?: number;
   };
   readonly api: {
     readonly providerTimeoutMs: number;
@@ -84,13 +98,30 @@ export async function runScenario(scenario: Scenario, databaseUrl: string): Prom
   const { slow } = scenario.provider;
   // The provider behaves like a real one and honours forwarded keys; only design F
   // forwards them, so for every other design this changes nothing.
+  const slowBeforeCommit = new Set<number>();
   const psp = createPspServer({
     pool,
     honourKeys: true,
-    respondDelayMs: () =>
-      slow !== undefined && providerRandom() < slow.probability
-        ? slow.delayMs
-        : scenario.provider.baseDelayMs,
+    ...(scenario.provider.keyRetentionMs === undefined
+      ? {}
+      : { keyRetentionMs: scenario.provider.keyRetentionMs }),
+    respondDelayMs: (n) => {
+      // One draw per request, whichever side of the commit the delay falls on,
+      // so the set of slow requests depends only on the seed.
+      if (slow === undefined || providerRandom() >= slow.probability) {
+        return scenario.provider.baseDelayMs;
+      }
+      if (slow.beforeCommit === true) {
+        slowBeforeCommit.add(n);
+        return scenario.provider.baseDelayMs;
+      }
+      return slow.delayMs;
+    },
+    beforeCharge: async (n) => {
+      if (slow !== undefined && slowBeforeCommit.delete(n)) {
+        await new Promise((resolve) => setTimeout(resolve, slow.delayMs));
+      }
+    },
   });
   const providerUrl = await listen(psp);
   const port = await freePort();
@@ -120,6 +151,8 @@ export async function runScenario(scenario: Scenario, databaseUrl: string): Prom
     results = await runRequests(scenario, `http://127.0.0.1:${String(port)}`);
   } finally {
     await supervisor.stop();
+    // A request the API gave up on may still be waiting to charge.
+    await providerIdle(psp);
     await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
     psp.closeAllConnections();
     await new Promise((resolve) => psp.close(resolve));

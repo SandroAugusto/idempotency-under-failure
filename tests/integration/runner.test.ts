@@ -61,3 +61,48 @@ describe('crash after the charge, with real SIGKILL and restart', () => {
     expect(m.refused).toBe(0);
   });
 }, 120_000);
+
+/**
+ * Provider faults through the whole runner: the scenario's provider settings have
+ * to reach the provider fake for these to hold, and the claims are read from the
+ * provider's ledger. Half of the provider requests are slow, so that a small run
+ * has plenty of them.
+ */
+async function runProviderFault(variant: Variant, fault: string) {
+  const scenario = scenarioFor(variant, fault, { requests: 20, concurrency: 5, seed: 7 });
+  const { slow } = scenario.provider;
+  if (slow === undefined) {
+    throw new Error(`${fault} has no slow provider requests`);
+  }
+  const report = await runScenario(
+    { ...scenario, provider: { ...scenario.provider, slow: { ...slow, probability: 0.5 } } },
+    DATABASE_URL,
+  );
+  expect(report.metrics.requests).toBe(20);
+  expect(report.metrics.ledger.recordedUnknownCharge).toBe(0);
+  expect(report.metrics.ledger.recordedOtherRequestsCharge).toBe(0);
+  return report.metrics;
+}
+
+describe('provider faults, through the runner', () => {
+  const F = { variant: 'F', design: 'F' } as const;
+  const G = { variant: 'G', design: 'G' } as const;
+
+  it('F charges once after a slow answer while the provider keeps its key', async () => {
+    expect((await runProviderFault(F, 'slow-provider')).safety.duplicated).toBe(0);
+  });
+
+  it('F charges twice once the provider has forgotten the key; G does not', async () => {
+    expect((await runProviderFault(F, 'provider-forgets-keys')).safety.duplicated).toBeGreaterThan(
+      0,
+    );
+    expect((await runProviderFault(G, 'provider-forgets-keys')).safety.duplicated).toBe(0);
+  });
+
+  it('G charges twice when the first request has not charged yet; F does not', async () => {
+    expect(
+      (await runProviderFault(G, 'provider-slow-to-commit')).safety.duplicated,
+    ).toBeGreaterThan(0);
+    expect((await runProviderFault(F, 'provider-slow-to-commit')).safety.duplicated).toBe(0);
+  });
+}, 180_000);

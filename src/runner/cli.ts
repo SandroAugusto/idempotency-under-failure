@@ -24,10 +24,18 @@ const { values } = parseArgs({
   },
 });
 
+function positiveInteger(name: string, value: string): number {
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n < 1) {
+    throw new RangeError(`--${name} must be a positive integer, got "${value}"`);
+  }
+  return n;
+}
+
 const options = {
-  requests: Number(values.requests),
-  concurrency: Number(values.concurrency),
-  seed: Number(values.seed),
+  requests: positiveInteger('requests', values.requests),
+  concurrency: positiveInteger('concurrency', values.concurrency),
+  seed: positiveInteger('seed', values.seed),
 };
 const [onlyVariant, onlyFault] = values.only?.split(',') ?? [];
 const databaseUrl = process.env.DATABASE_URL ?? 'postgres://app:app@127.0.0.1:5432/app';

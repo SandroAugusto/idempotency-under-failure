@@ -63,9 +63,16 @@ For automated and human security review of pull requests.
   a way the change to `package.json` does not explain.
 - Changes a container image to a mutable or unofficial tag, or adds an image from
   a registry not already in use.
-- Gives a workflow more than `contents: read`, adds `pull_request_target`, uses
-  secrets in a job that runs code from a fork, or interpolates `${{ … }}` values
-  from the event payload directly into a `run:` script.
+- Gives a job more than `contents: read`, other than the `commit` job of
+  `experiment.yml`. That job publishes the results: it has `contents: write`,
+  takes the report from the run job as an artifact, and executes nothing but
+  git. Flag a change that makes it install dependencies or run code from the
+  repository, or that gives the write token to the job that does.
+- Adds `pull_request_target`, uses secrets in a job that runs code from a fork,
+  or interpolates `${{ … }}` values from the event payload or from workflow
+  inputs directly into a `run:` script. Inputs reach the shell through `env:`
+  and are validated first.
+- Broadens what a workflow commits beyond `results/`.
 - Adds a download-and-execute step (`curl … | sh`) or an action from an owner not
   already in use.
 

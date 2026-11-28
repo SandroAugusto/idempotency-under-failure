@@ -47,6 +47,20 @@ describe('scenarioFor', () => {
     }
   });
 
+  // Prediction 11 needs the retry to arrive after the key is forgotten: the slow
+  // answer must outlast the API's timeout, and the timeout the retention.
+  it('makes the provider forget keys before a retry of a slow request can arrive', () => {
+    const s = scenarioFor(variant('F'), 'provider-forgets-keys', options);
+    const { slow, keyRetentionMs } = s.provider;
+    expect(keyRetentionMs).toBe(200);
+    expect(slow?.delayMs).toBeGreaterThan(s.api.providerTimeoutMs);
+    expect(s.api.providerTimeoutMs).toBeGreaterThan(keyRetentionMs ?? Infinity);
+    // No other fault changes the provider's key retention.
+    for (const fault of Object.keys(FAULTS).filter((f) => f !== 'provider-forgets-keys')) {
+      expect(scenarioFor(variant('F'), fault, options).provider.keyRetentionMs).toBeUndefined();
+    }
+  });
+
   it('refuses an unknown fault', () => {
     expect(() => scenarioFor(variant('A'), 'meteor', options)).toThrow(/unknown fault/);
   });
