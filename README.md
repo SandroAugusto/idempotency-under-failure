@@ -192,33 +192,40 @@ Recorded as they turn up, before the full runs.
 
 ## Phase 1 results
 
-One run of the matrix by the `Experiment` workflow: 500 logical requests per
-cell, 10 in flight at once, seed 1, on a GitHub-hosted runner with Postgres 17.
-Client policy: 8 attempts, 2 s per attempt, backoff from 100 ms to 2 s. Full
-report, with every scenario's settings: [`results/phase1-seed1.json`](./results/phase1-seed1.json).
+Five runs of the matrix by the `Experiment` workflow, seeds 1 to 5: 500 logical
+requests per cell and run, 10 in flight at once, on GitHub-hosted runners with
+Postgres 17. Client policy: 8 attempts, 2 s per attempt, backoff from 100 ms to
+2 s. Full reports, with every scenario's settings: `results/phase1-seed<seed>.json`;
+the summary below is [`results/phase1-summary.md`](./results/phase1-summary.md),
+generated from them by `pnpm summary`.
 
-**Requests charged more than once, in percent of all requests:**
+Each cell is the median across the five seeds, with the lowest and highest seed
+in brackets, in percent of all requests. A plain 0 means no seed saw a single
+case: with 2,500 requests per cell, that still allows a rate of up to
+0.12 % at 95 % confidence (rule of three).
 
-| Fault                       |    A |    B |    C | C (no expiry) |    D |    E |    F |    G |
-| --------------------------- | ---: | ---: | ---: | ------------: | ---: | ---: | ---: | ---: |
-| none                        |  0.0 |  0.0 |  0.0 |           0.0 |  0.0 |  0.0 |  0.0 |  0.0 |
-| crash after reserve         |  0.0 | 11.4 |  3.6 |           0.0 | 11.0 |  8.8 |  0.0 |  0.0 |
-| crash after charge          | 27.0 | 21.8 | 13.4 |           0.0 | 21.8 | 22.0 |  0.0 |  0.0 |
-| crash after record          | 24.2 | 13.2 |  7.2 |           0.0 | 10.4 | 10.8 |  0.0 |  0.0 |
-| slow provider               | 11.0 | 10.8 | 11.2 |          10.4 | 10.8 | 10.6 |  0.0 |  0.0 |
-| provider forgets keys       | 10.8 | 10.4 | 10.8 |          11.2 | 10.6 | 11.0 | 10.6 |  0.0 |
-| provider slow to commit     | 10.8 | 10.8 | 10.8 |          11.0 | 11.0 | 10.2 |  0.0 | 10.6 |
-| concurrent duplicates       | 29.8 | 29.8 |  0.0 |           0.0 |  0.0 |  0.0 |  0.0 |  0.0 |
-| lease shorter than provider | 20.6 | 21.4 | 21.2 |           0.0 |  0.0 |  0.0 |  0.0 |  0.0 |
+**Requests charged more than once:**
 
-**Requests with no `201` by the end of the retry budget, in percent** (faults
-with none are left out):
+| Fault                       |                A |                B |                C |    C (no expiry) |                D |                E |                F |               G |
+| --------------------------- | ---------------: | ---------------: | ---------------: | ---------------: | ---------------: | ---------------: | ---------------: | --------------: |
+| none                        |                0 |                0 |                0 |                0 |                0 |                0 |                0 |               0 |
+| crash after reserve         |                0 |  11.0 (8.8–13.8) |    4.2 (2.2–4.8) |                0 |  11.8 (8.6–12.2) |  11.4 (8.2–13.2) |                0 |               0 |
+| crash after charge          | 25.4 (22.8–27.6) | 21.4 (20.8–23.0) | 14.0 (13.0–15.6) |                0 | 21.4 (20.8–22.8) | 22.4 (20.2–23.6) |                0 |               0 |
+| crash after record          | 24.2 (23.4–27.0) | 14.6 (11.6–16.2) |    5.6 (5.2–8.0) |                0 | 12.4 (10.4–14.2) | 14.4 (10.6–15.8) |                0 |               0 |
+| slow provider               | 10.4 (10.0–12.0) | 10.6 (10.0–11.6) | 11.0 (10.0–11.6) | 10.6 (10.2–11.6) |  10.4 (9.6–12.0) | 10.6 (10.4–11.6) |                0 |               0 |
+| provider forgets keys       | 10.8 (10.0–11.4) | 10.8 (10.2–11.0) |  10.8 (9.6–12.2) | 10.6 (10.2–11.8) | 10.8 (10.6–11.6) | 11.0 (10.0–11.6) | 10.4 (10.2–12.2) |               0 |
+| provider slow to commit     | 10.6 (10.4–11.6) |  10.8 (9.8–11.4) |  11.0 (9.8–11.6) | 10.8 (10.4–11.8) | 10.4 (10.4–11.8) | 11.0 (10.2–11.4) |                0 | 10.6 (9.4–12.2) |
+| concurrent duplicates       | 30.0 (28.4–30.8) | 30.0 (28.4–30.8) |                0 |                0 |                0 |                0 |                0 |               0 |
+| lease shorter than provider | 21.0 (17.8–22.2) | 21.4 (19.6–22.0) | 20.8 (18.6–23.2) |                0 |                0 |                0 |                0 |               0 |
 
-| Fault               |   A |   B |   C | C (no expiry) |   D |   E |   F |   G |
-| ------------------- | --: | --: | --: | ------------: | --: | --: | --: | --: |
-| crash after reserve | 0.0 | 1.6 | 2.2 |          16.0 | 1.8 | 0.8 | 2.0 | 2.2 |
-| crash after charge  | 0.8 | 0.8 | 1.6 |          15.6 | 0.4 | 1.0 | 1.4 | 1.8 |
-| crash after record  | 0.6 | 0.8 | 0.6 |           5.4 | 1.2 | 1.6 | 1.4 | 1.0 |
+**Requests with no `201` by the end of the retry budget** (faults with none in
+any seed are left out):
+
+| Fault               |             A |             B |             C |    C (no expiry) |             D |             E |             F |             G |
+| ------------------- | ------------: | ------------: | ------------: | ---------------: | ------------: | ------------: | ------------: | ------------: |
+| crash after reserve |             0 | 0.8 (0.8–2.2) | 1.4 (1.4–2.4) | 15.2 (13.4–16.6) | 1.6 (0.8–1.8) | 1.8 (1.4–2.2) | 2.0 (1.4–2.2) | 1.6 (0.8–2.0) |
+| crash after charge  | 0.8 (0.4–1.0) | 0.8 (0.6–1.4) | 1.2 (0.6–2.0) | 15.6 (14.0–16.6) | 1.6 (0.8–2.0) | 1.0 (0.4–1.6) | 1.2 (1.0–2.2) | 1.4 (1.2–2.0) |
+| crash after record  | 1.2 (0.6–1.4) | 0.6 (0.2–1.0) | 1.0 (0.2–2.4) |    5.4 (5.4–5.8) | 0.4 (0.0–1.4) | 0.4 (0.4–1.4) | 1.0 (0.6–1.8) | 0.8 (0.6–1.8) |
 
 No run recorded a payment that contradicts the provider's ledger, and none
 refused a request.
@@ -227,53 +234,89 @@ How to read the crash rows: a `SIGKILL` takes down every request in flight,
 not only the one that reached the crash point. With 10 requests in flight, most
 of the damage of a crash is to the others, killed wherever they were. That is
 why "crash after reserve", a point before any charge, still shows double charges
-in B, D and E: the requests killed alongside had already charged.
+in B, D and E: the requests killed alongside had already charged. It is also why
+the crash rates do not follow the crash probability (below).
+
+**Sweeps.** Three faults also ran with one setting changed, everything else
+equal (a unit test checks that):
+
+| Fault                       |                A |                B |                C |    C (no expiry) |                D |                E |   F |   G |
+| --------------------------- | ---------------: | ---------------: | ---------------: | ---------------: | ---------------: | ---------------: | --: | --: |
+| slow provider, 5 %          |    5.0 (3.6–7.2) |    5.0 (3.6–7.0) |    5.2 (3.8–6.6) |    5.0 (3.6–7.2) |    5.2 (3.4–6.8) |    5.2 (3.6–7.4) |   0 |   0 |
+| slow provider               | 10.4 (10.0–12.0) | 10.6 (10.0–11.6) | 11.0 (10.0–11.6) | 10.6 (10.2–11.6) |  10.4 (9.6–12.0) | 10.6 (10.4–11.6) |   0 |   0 |
+| slow provider, 20 %         | 21.6 (19.2–22.6) | 21.4 (18.6–21.8) | 20.2 (18.6–22.2) | 21.4 (19.6–22.4) | 21.4 (19.0–22.8) | 21.2 (19.6–22.6) |   0 |   0 |
+| crash after charge, 5 %     | 18.0 (16.2–19.4) | 14.0 (13.2–14.6) |    7.6 (6.4–8.0) |                0 | 14.6 (14.0–16.2) | 14.4 (13.2–16.0) |   0 |   0 |
+| crash after charge          | 25.4 (22.8–27.6) | 21.4 (20.8–23.0) | 14.0 (13.0–15.6) |                0 | 21.4 (20.8–22.8) | 22.4 (20.2–23.6) |   0 |   0 |
+| crash after charge, 20 %    | 34.4 (33.4–37.6) | 32.8 (28.4–36.0) | 24.0 (22.8–25.2) |                0 | 31.2 (30.6–32.2) | 32.6 (31.4–33.8) |   0 |   0 |
+| lease shorter than provider | 21.0 (17.8–22.2) | 21.4 (19.6–22.0) | 20.8 (18.6–23.2) |                0 |                0 |                0 |   0 |   0 |
+| lease 0.75 × provider delay | 19.8 (18.4–21.4) | 20.6 (18.6–22.4) | 21.2 (19.2–22.6) |                0 |                0 |                0 |   0 |   0 |
+| lease 1.5 × provider delay  | 20.6 (19.4–21.4) | 20.6 (18.0–21.6) |                0 |                0 |                0 |                0 |   0 |   0 |
+
+- The slow provider's rates follow its probability: about 5, 10 and 21 % for
+  every design without protection at the provider, 0 for F and G. So these rates
+  are set by the fault, not found by the experiment; what the experiment finds is
+  which designs are exposed.
+- The crash rates grow less than the probability (A: 18.0, 25.4, 34.4 % for a
+  probability of 5, 10 and 20 %), because each crash also kills the requests
+  around it. The order of the designs is the same at every probability.
+- The lease has a threshold. C charged about 21 % of requests twice with a lease
+  of 0.375 and 0.75 times the provider's delay, and 0 with 1.5 times: a retry can
+  take the reservation over only while the first attempt is still charging. A and
+  B have no lease and stay near 21 % at every setting, because the client gives
+  up on an attempt at 500 ms and retries while the first is still at the provider.
 
 **Against the predictions:**
 
-- _Prediction 1._ **Held.** A charged 11.0 % of requests twice under the slow
-  provider, where one provider answer in ten arrives after the API gave up.
+- _Prediction 1._ **Held.** A charged 10.4 % (10.0–12.0) of
+  requests twice under the slow provider, where one provider answer in ten
+  arrives after the API gave up.
 - _Prediction 2._ **Half wrong.** B charged twice for every request that started
-  as concurrent copies (29.8 %), as predicted. "Never under sequential retries" was
-  wrong: under the slow provider B charged 10.8 % of requests twice with no
-  concurrency involved, because it keeps no record of an attempt whose provider
-  call failed. "More often as concurrency grows" was not tested: one concurrency
-  level.
-- _Prediction 3._ **Held.** With a lease, C charged 13.4 % of requests twice under
-  a crash after the charge; with no expiry it charged 0.0 % twice and left
-  15.6 % without a `201`.
+  as concurrent copies (30.0 %, range 28.4–30.8), as predicted.
+  "Never under sequential retries" was wrong: under the slow provider B charged
+  10.6 % (10.0–11.6) of requests twice with no concurrency
+  involved, because it keeps no record of an attempt whose provider call failed.
+  "More often as concurrency grows" was not tested: one concurrency level.
+- _Prediction 3._ **Held.** With a lease, C charged 14.0 % (13.0–15.6)
+  of requests twice under a crash after the charge; with no expiry it charged
+  none twice and left 15.6 % (14.0–16.6) without a `201`.
 - _Prediction 4._ **Wrong on crashes, not shown on latency.** D and E did not
-  behave like C under a crash after the charge: 21.8 % and 22.0 % charged twice
-  against C's 13.4 %, since their state dies with the transaction and the retry
-  charges at once. They did avoid the lease's own duplicates (0.0 % and 0.0 %
-  against C's 21.2 % when the lease is shorter than the provider). The predicted
-  cost of holding a lock through the provider call did not show at this load:
-  p99 under the slow provider was 1.1 to 1.2 s for every design.
+  behave like C under a crash after the charge: 21.4 % (20.8–22.8)
+  and 22.4 % (20.2–23.6) charged twice against C's
+  14.0 % (13.0–15.6), since their state dies with the
+  transaction and the retry charges at once. The ranges do not overlap, and the
+  gap holds at a crash probability of 5 % and 20 %. They did avoid the lease's own
+  duplicates (none, against C's 20.8 % (18.6–23.2) when the
+  lease is shorter than the provider). The predicted cost of holding a lock
+  through the provider call did not show at this load: p99 under the slow
+  provider was 1.1 to 2.3 s across seeds for every design but G, D and E included.
 - _Prediction 5._ **Held as "at most one", not "exactly one".** F charged no
   request twice under any fault the prediction covered, nor under the provider
-  that is slow to commit. Under crashes 1.4 % to 2.0 % of requests ended the
-  retry budget with no `201`, some of them never charged. Under a provider that
-  forgets keys, F charged 10.6 % twice (prediction 11).
+  that is slow to commit. Under crashes 1.0 % (0.6–1.8) to
+  2.0 % (1.4–2.2) of requests ended the retry budget with
+  no `201`, some of them never charged. Under a provider that forgets keys, F
+  charged 10.4 % (10.2–12.2) twice (prediction 11).
 - _Predictions 6 to 9._ Phase 2.
-- _Prediction 10._ **Held, both halves.** G charged no request twice under every fault in which the earlier charge had reached the provider.
-  When the first request is slow to _start_ charging, the takeover's lookup
-  finds nothing and G charged 10.6 % of requests twice, like the designs with no
-  protection at the provider (C: 10.8 %). F, whose key the provider checks when the
-  late request finally arrives, charged 0.0 %.
-- _Prediction 11._ **Held.** With keys forgotten after 200 ms, F charged 10.6 % of
-  requests twice and G 0.0 %.
+- _Prediction 10._ **Held, both halves.** G charged no request twice under every
+  fault in which the earlier charge had reached the provider. When the first
+  request is slow to _start_ charging, the takeover's lookup finds nothing and G
+  charged 10.6 % (9.4–12.2) of requests twice, like the
+  designs with no protection at the provider (C: 11.0 % (9.8–11.6)).
+  F, whose key the provider checks when the late request finally arrives,
+  charged none.
+- _Prediction 11._ **Held.** With keys forgotten after 200 ms, F charged
+  10.4 % (10.2–12.2) of requests twice and G none.
 
 So neither provider-side protection covers everything by itself: forwarding the
 key (F) fails when the provider forgets it, and asking the provider (G) fails
 while the earlier request is still on its way. They fail under different
 faults.
 
-What one run does not give: an interval around any of these rates, or how they
-move with the seed, the concurrency or the retry policy. The seed fixes the
-choices of a run, not its timing, and timing matters most where a crash kills
-whatever is in flight: an earlier run of the same seed gave crash rates up to
-5.4 points away from these (E under a crash after reserve: 14.2 % then 8.8 %),
-while no other cell moved by more than 0.6.
+Where the ranges of two designs overlap, the five seeds do not order them: under
+a crash after reserve, B, D and E (11.0 %, 11.8 % and 11.4 %, with ranges
+8.8–13.8, 8.6–12.2 and 8.2–13.2) are not distinguishable. The seed fixes the choices of a run, not its timing,
+and timing matters most where a crash kills whatever is in flight, so the crash
+rows move the most between seeds. What the runs do not cover: more than one
+concurrency level or retry policy.
 
 ## Running
 
@@ -313,9 +356,8 @@ native binary is never installed.
       (read_committed versus read_uncommitted), Toxiproxy latency.
 - [x] Phase 1: payment provider fake, designs A–G, mechanism tests.
 - [x] Fault runner: subprocess API with real `SIGKILL` and restart, seeded faults, metrics.
-- [x] Phase 1 results from the `Experiment` workflow: one run, seed 1, nine faults.
-- [ ] Phase 1 gaps: more seeds and runs per cell (crash rates move by several
-      points between runs), more than one concurrency level.
+- [x] Phase 1 results from the `Experiment` workflow: five seeds, nine faults, three sweeps.
+- [ ] Phase 1 gaps: more than one concurrency level and retry policy.
 - [ ] Phase 2: outbox, consumer designs, Kafka faults, results.
 - [ ] Write-up.
 
