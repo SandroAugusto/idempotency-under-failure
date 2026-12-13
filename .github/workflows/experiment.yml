@@ -49,6 +49,8 @@ jobs:
       - name: Run the phase 1 matrix
         run: |
           set -o pipefail
+          # tee opens its file at once; the runner creates results/ only at the end.
+          mkdir -p results
           pnpm experiment --requests "$REQUESTS" --seed "$SEED" --out "results/phase1-seed$SEED.json" \
             | tee "results/phase1-seed$SEED.txt"
 
