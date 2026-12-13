@@ -1,0 +1,2882 @@
+[
+  {
+    "variant": "A",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "none",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.11,
+      "min": 0.088,
+      "max": 0.138,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.008,
+      "min": 0.008,
+      "max": 0.022,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.042,
+      "min": 0.022,
+      "max": 0.048,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.014,
+      "min": 0.014,
+      "max": 0.024,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.152,
+      "min": 0.134,
+      "max": 0.166,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.118,
+      "min": 0.086,
+      "max": 0.122,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.016,
+      "min": 0.008,
+      "max": 0.018,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.114,
+      "min": 0.082,
+      "max": 0.132,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.018,
+      "min": 0.014,
+      "max": 0.022,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.02,
+      "min": 0.014,
+      "max": 0.022,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "crash-after-reserve",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.016,
+      "min": 0.008,
+      "max": 0.02,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.254,
+      "min": 0.228,
+      "max": 0.276,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.008,
+      "min": 0.004,
+      "max": 0.01,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.214,
+      "min": 0.208,
+      "max": 0.23,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.008,
+      "min": 0.006,
+      "max": 0.014,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.14,
+      "min": 0.13,
+      "max": 0.156,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.012,
+      "min": 0.006,
+      "max": 0.02,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.156,
+      "min": 0.14,
+      "max": 0.166,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.214,
+      "min": 0.208,
+      "max": 0.228,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.016,
+      "min": 0.008,
+      "max": 0.02,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.224,
+      "min": 0.202,
+      "max": 0.236,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.01,
+      "min": 0.004,
+      "max": 0.016,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.012,
+      "min": 0.01,
+      "max": 0.022,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "crash-after-charge",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.014,
+      "min": 0.012,
+      "max": 0.02,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.18,
+      "min": 0.162,
+      "max": 0.194,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0.002,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.14,
+      "min": 0.132,
+      "max": 0.146,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0.004,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.076,
+      "min": 0.064,
+      "max": 0.08,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.002,
+      "min": 0,
+      "max": 0.006,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.082,
+      "min": 0.078,
+      "max": 0.092,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.146,
+      "min": 0.14,
+      "max": 0.162,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.002,
+      "min": 0,
+      "max": 0.004,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.144,
+      "min": 0.132,
+      "max": 0.16,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.002,
+      "min": 0,
+      "max": 0.006,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.004,
+      "min": 0.002,
+      "max": 0.006,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "crash-after-charge-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.004,
+      "min": 0,
+      "max": 0.006,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.344,
+      "min": 0.334,
+      "max": 0.376,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.034,
+      "min": 0.028,
+      "max": 0.056,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.328,
+      "min": 0.284,
+      "max": 0.36,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.032,
+      "min": 0.026,
+      "max": 0.04,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.24,
+      "min": 0.228,
+      "max": 0.252,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.046,
+      "min": 0.042,
+      "max": 0.054,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.25,
+      "min": 0.242,
+      "max": 0.268,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.312,
+      "min": 0.306,
+      "max": 0.322,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.036,
+      "min": 0.026,
+      "max": 0.044,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.326,
+      "min": 0.314,
+      "max": 0.338,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.038,
+      "min": 0.022,
+      "max": 0.044,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.048,
+      "min": 0.04,
+      "max": 0.056,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "crash-after-charge-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.046,
+      "min": 0.04,
+      "max": 0.072,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.242,
+      "min": 0.234,
+      "max": 0.27,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.012,
+      "min": 0.006,
+      "max": 0.014,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.146,
+      "min": 0.116,
+      "max": 0.162,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.006,
+      "min": 0.002,
+      "max": 0.01,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.056,
+      "min": 0.052,
+      "max": 0.08,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.01,
+      "min": 0.002,
+      "max": 0.024,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.054,
+      "min": 0.054,
+      "max": 0.058,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.124,
+      "min": 0.104,
+      "max": 0.142,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.004,
+      "min": 0,
+      "max": 0.014,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.144,
+      "min": 0.106,
+      "max": 0.158,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0.004,
+      "min": 0.004,
+      "max": 0.014,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.01,
+      "min": 0.006,
+      "max": 0.018,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "crash-after-record",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0.008,
+      "min": 0.006,
+      "max": 0.018,
+      "zeroUpperBound": null
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.104,
+      "min": 0.1,
+      "max": 0.12,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.106,
+      "min": 0.1,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.11,
+      "min": 0.1,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.106,
+      "min": 0.102,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.104,
+      "min": 0.096,
+      "max": 0.12,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.106,
+      "min": 0.104,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "slow-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.108,
+      "min": 0.1,
+      "max": 0.114,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.108,
+      "min": 0.102,
+      "max": 0.11,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.108,
+      "min": 0.096,
+      "max": 0.122,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.106,
+      "min": 0.102,
+      "max": 0.118,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.108,
+      "min": 0.106,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.11,
+      "min": 0.1,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.104,
+      "min": 0.102,
+      "max": 0.122,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "provider-forgets-keys",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.106,
+      "min": 0.104,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.108,
+      "min": 0.098,
+      "max": 0.114,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.11,
+      "min": 0.098,
+      "max": 0.116,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.108,
+      "min": 0.104,
+      "max": 0.118,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.104,
+      "min": 0.104,
+      "max": 0.118,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.11,
+      "min": 0.102,
+      "max": 0.114,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "provider-slow-to-commit",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.106,
+      "min": 0.094,
+      "max": 0.122,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.05,
+      "min": 0.036,
+      "max": 0.072,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.05,
+      "min": 0.036,
+      "max": 0.07,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.052,
+      "min": 0.038,
+      "max": 0.066,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.05,
+      "min": 0.036,
+      "max": 0.072,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.052,
+      "min": 0.034,
+      "max": 0.068,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.052,
+      "min": 0.036,
+      "max": 0.074,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "slow-provider-p0.05",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.216,
+      "min": 0.192,
+      "max": 0.226,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.214,
+      "min": 0.186,
+      "max": 0.218,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.202,
+      "min": 0.186,
+      "max": 0.222,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.214,
+      "min": 0.196,
+      "max": 0.224,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.214,
+      "min": 0.19,
+      "max": 0.228,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.212,
+      "min": 0.196,
+      "max": 0.226,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "slow-provider-p0.2",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.3,
+      "min": 0.284,
+      "max": 0.308,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.3,
+      "min": 0.284,
+      "max": 0.308,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "concurrent-duplicates",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.21,
+      "min": 0.178,
+      "max": 0.222,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.214,
+      "min": 0.196,
+      "max": 0.22,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.208,
+      "min": 0.186,
+      "max": 0.232,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "lease-shorter-than-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.198,
+      "min": 0.184,
+      "max": 0.214,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.206,
+      "min": 0.186,
+      "max": 0.224,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.212,
+      "min": 0.192,
+      "max": 0.226,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "lease-0.75x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "A",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.206,
+      "min": 0.194,
+      "max": 0.214,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "B",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0.206,
+      "min": 0.18,
+      "max": 0.216,
+      "zeroUpperBound": null
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "C (no expiry)",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "D",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "E",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "F",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  },
+  {
+    "variant": "G",
+    "fault": "lease-1.5x-provider",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "requests": 2500,
+    "duplicated": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    },
+    "stranded": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "zeroUpperBound": 0.0012
+    }
+  }
+]

@@ -17,7 +17,8 @@
     "test": "vitest run --project unit --passWithNoTests",
     "test:integration": "vitest run --project integration",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
-    "experiment": "node src/runner/cli.ts"
+    "experiment": "node src/runner/cli.ts",
+    "summary": "node src/runner/summary-cli.ts"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

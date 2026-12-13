@@ -1,6 +1,7 @@
-# Runs the phase 1 matrix on a clean runner (Postgres 17 from compose.yaml) and
-# uploads the full report. Manual only: a run takes several minutes and its
-# numbers are the experiment's output, not a check.
+# Runs the phase 1 matrix on clean runners (Postgres 17 from compose.yaml), once
+# per seed and in parallel, summarizes the runs, and commits every report and the
+# summary to results/, on the branch the workflow was started from. Manual only:
+# a run takes a while and its numbers are the experiment's output, not a check.
 name: Experiment
 
 on:
@@ -9,17 +10,52 @@ on:
       requests:
         description: Logical requests per run
         default: '500'
-      seed:
-        description: Seed for every random choice
-        default: '1'
+      seeds:
+        description: Seeds, comma-separated, one run of the matrix each (at most 10)
+        default: '1,2,3,4,5'
 
+# Read-only by default. Only the `commit` job, which runs no code from the
+# repository or its dependencies, gets a token that can push.
 permissions:
   contents: read
 
+concurrency:
+  group: experiment-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  phase1:
+  setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 2
+    # Inputs reach shell steps through env vars, never by interpolation into scripts.
+    env:
+      REQUESTS: ${{ inputs.requests }}
+      SEEDS: ${{ inputs.seeds }}
+    outputs:
+      seeds: ${{ steps.seeds.outputs.json }}
+    steps:
+      # Each seed becomes part of a file name and of an artifact name.
+      - name: Validate inputs
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$REQUESTS" =~ ^[1-9][0-9]{0,5}$ ]] || fail "requests must be a positive integer of at most 6 digits"
+          [[ "$SEEDS" =~ ^[1-9][0-9]{0,8}(,[1-9][0-9]{0,8}){0,9}$ ]] || fail "seeds must be 1 to 10 positive integers, comma-separated, no spaces"
+          dupes=$(tr ',' '\n' <<< "$SEEDS" | sort | uniq -d)
+          [[ -z "$dupes" ]] || fail "seed listed twice: $dupes"
+      - id: seeds
+        run: echo "json=[$SEEDS]" >> "$GITHUB_OUTPUT"
+
+  phase1:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(needs.setup.outputs.seeds) }}
+    env:
+      REQUESTS: ${{ inputs.requests }}
+      SEED: ${{ matrix.seed }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -29,15 +65,72 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: docker compose up -d --wait --wait-timeout 180 postgres
-      - run: >-
-          pnpm experiment
-          --requests "${{ inputs.requests }}"
-          --seed "${{ inputs.seed }}"
-          --out "results/phase1-seed${{ inputs.seed }}.json"
-          | tee "results-phase1-seed${{ inputs.seed }}.txt"
+
+      - name: Run the matrix
+        run: |
+          set -o pipefail
+          mkdir -p out
+          node src/runner/cli.ts --requests "$REQUESTS" --seed "$SEED" --out "out/phase1-seed$SEED.json" \
+            | tee "out/phase1-seed$SEED.txt"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: phase1-seed${{ inputs.seed }}
+          name: phase1-seed-${{ matrix.seed }}
+          path: out/
+          retention-days: 7
+
+  # Runs code from the repository, so it keeps the read-only token. It refuses
+  # runs of different matrices or a repeated seed.
+  summary:
+    needs: phase1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: phase1-seed-*
+          merge-multiple: true
+          path: out
+      - run: node src/runner/summary-cli.ts --dir out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase1-summary
           path: |
-            results/phase1-seed${{ inputs.seed }}.json
-            results-phase1-seed${{ inputs.seed }}.txt
+            out/phase1-summary.md
+            out/phase1-summary.json
+          retention-days: 7
+
+  # Separate job: dependencies and the experiment above run with a read-only
+  # token; this one has the write token and executes nothing but git.
+  commit:
+    name: Commit results
+    needs: summary
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # Reports of an earlier run with other seeds would be mixed with these.
+      - run: rm -f results/phase1-seed*.json results/phase1-seed*.txt results/phase1-summary.*
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: phase1-*
+          merge-multiple: true
+          path: results
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A results/
+          git diff --cached --quiet && exit 0
+          git commit -m "Update phase 1 results [skip ci]"
+          git pull --rebase --autostash
+          git push

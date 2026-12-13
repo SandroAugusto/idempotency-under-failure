@@ -1,0 +1,123 @@
+variant          fault                         crashes  >1 charge  stranded (0/1/>1)  orphans  replay≠  p50 ms  p99 ms
+A                none                                0      0.0 %      0.0 % (0/0/0)        0        0      14      95
+B                none                                0      0.0 %      0.0 % (0/0/0)        0        0      13      67
+C                none                                0      0.0 %      0.0 % (0/0/0)        0        0      16      79
+C (no expiry)    none                                0      0.0 %      0.0 % (0/0/0)        0        0      13      82
+D                none                                0      0.0 %      0.0 % (0/0/0)        0        0      14      71
+E                none                                0      0.0 %      0.0 % (0/0/0)        0        0      14      76
+F                none                                0      0.0 %      0.0 % (0/0/0)        0        0      16      91
+G                none                                0      0.0 %      0.0 % (0/0/0)        0        0      13      74
+A                crash-after-reserve                 0      0.0 %      0.0 % (0/0/0)        0        0      11      81
+B                crash-after-reserve                67     11.0 %      0.8 % (1/2/1)       58        0      11    5093
+C                crash-after-reserve                62      2.2 %      1.4 % (6/1/0)       12        0       9    4973
+C (no expiry)    crash-after-reserve                53      0.0 %    13.4 % (60/7/0)        7        0       9     181
+D                crash-after-reserve                67     12.0 %      1.6 % (3/3/2)       69        0      11    3277
+E                crash-after-reserve                66      8.2 %      1.8 % (5/4/0)       47        0      11    3875
+F                crash-after-reserve                65      0.0 %      1.4 % (3/4/0)        4        0      10    5390
+G                crash-after-reserve                62      0.0 %      1.6 % (3/5/0)        5        0       9    5549
+A                crash-after-charge                 64     25.4 %      0.4 % (0/0/2)      154        0      10    4042
+B                crash-after-charge                 60     20.8 %      0.8 % (0/3/1)      125        0      10    3601
+C                crash-after-charge                 60     13.4 %      1.2 % (0/1/5)       78        0       9    5482
+C (no expiry)    crash-after-charge                 53      0.0 %    14.0 % (1/69/0)       69        0       9     262
+D                crash-after-charge                 60     20.8 %      0.8 % (0/2/2)      132        0      11    4649
+E                crash-after-charge                 62     20.2 %      1.0 % (0/4/1)      132        0      11    3980
+F                crash-after-charge                 60      0.0 %      1.2 % (0/6/0)        6        0      10    5249
+G                crash-after-charge                 60      0.0 %      1.2 % (0/6/0)        6        0       9    4996
+A                crash-after-charge-p0.05           26     18.0 %      0.0 % (0/0/0)       85        0      10    2324
+B                crash-after-charge-p0.05           25     14.0 %      0.0 % (0/0/0)       78        0      12    2519
+C                crash-after-charge-p0.05           25      7.8 %      0.0 % (0/0/0)       42        0       9    4361
+C (no expiry)    crash-after-charge-p0.05           22      0.0 %     7.8 % (5/34/0)       34        0       8     129
+D                crash-after-charge-p0.05           25     16.2 %      0.0 % (0/0/0)       91        0      14    2234
+E                crash-after-charge-p0.05           26     14.2 %      0.0 % (0/0/0)       76        0      14    2307
+F                crash-after-charge-p0.05           25      0.0 %      0.2 % (0/1/0)        1        0      10    3917
+G                crash-after-charge-p0.05           25      0.0 %      0.0 % (0/0/0)        0        0       9    3990
+A                crash-after-charge-p0.2           134     33.6 %      3.0 % (2/4/9)      238        0      10    5518
+B                crash-after-charge-p0.2           129     32.2 %     2.6 % (0/1/12)      222        0      10    5173
+C                crash-after-charge-p0.2           127     22.8 %     4.2 % (0/6/15)      151        0      10    5607
+C (no expiry)    crash-after-charge-p0.2           106      0.0 %   25.2 % (5/121/0)      121        0      10     282
+D                crash-after-charge-p0.2           133     30.6 %      2.6 % (0/6/7)      219        0      12    5532
+E                crash-after-charge-p0.2           134     32.0 %      2.2 % (0/2/9)      232        0      12    5612
+F                crash-after-charge-p0.2           127      0.0 %     4.0 % (0/20/0)       20        0      11    5891
+G                crash-after-charge-p0.2           129      0.0 %     4.6 % (0/23/0)       23        0      10    5614
+A                crash-after-record                 60     23.4 %      0.6 % (0/0/3)       79        0      10    4633
+B                crash-after-record                 53     11.6 %      0.6 % (0/2/1)       66        0      12    3966
+C                crash-after-record                 53      6.0 %      0.2 % (0/1/0)       31        0      10    4245
+C (no expiry)    crash-after-record                 53      0.0 %     5.4 % (3/24/0)       24        0      10     602
+D                crash-after-record                 53     10.4 %      0.4 % (0/1/1)       63        0      12    5102
+E                crash-after-record                 53     10.6 %      0.4 % (0/0/2)       59        0      13    4015
+F                crash-after-record                 53      0.0 %      0.6 % (0/3/0)        3        0      11    4637
+G                crash-after-record                 53      0.0 %      0.8 % (0/4/0)        1        0      10    4824
+A                slow-provider                       0     11.0 %      0.0 % (0/0/0)       61        0       8    2179
+B                slow-provider                       0     10.6 %      0.0 % (0/0/0)       61        0       8    2192
+C                slow-provider                       0     11.0 %      0.0 % (0/0/0)       61        0       8    1136
+C (no expiry)    slow-provider                       0     10.6 %      0.0 % (0/0/0)       61        0       8    2209
+D                slow-provider                       0     10.4 %      0.0 % (0/0/0)       61        0       9    2217
+E                slow-provider                       0     11.4 %      0.0 % (0/0/0)       61        0       9    1121
+F                slow-provider                       0      0.0 %      0.0 % (0/0/0)        0        0      10    1111
+G                slow-provider                       0      0.0 %      0.0 % (0/0/0)        0        0       8    1102
+A                provider-forgets-keys               0     10.8 %      0.0 % (0/0/0)       61        0       7    2182
+B                provider-forgets-keys               0     11.0 %      0.0 % (0/0/0)       61        0       8    2180
+C                provider-forgets-keys               0     11.0 %      0.0 % (0/0/0)       61        0       8    2185
+C (no expiry)    provider-forgets-keys               0     10.6 %      0.0 % (0/0/0)       61        0       9    2225
+D                provider-forgets-keys               0     11.6 %      0.0 % (0/0/0)       61        0       9    1108
+E                provider-forgets-keys               0     11.0 %      0.0 % (0/0/0)       61        0       9    2180
+F                provider-forgets-keys               0     10.8 %      0.0 % (0/0/0)       61        0      10    2190
+G                provider-forgets-keys               0      0.0 %      0.0 % (0/0/0)        0        0       9    1102
+A                provider-slow-to-commit             0     11.0 %      0.0 % (0/0/0)       61        0       8    2180
+B                provider-slow-to-commit             0     11.2 %      0.0 % (0/0/0)       61        0       8    1154
+C                provider-slow-to-commit             0     11.2 %      0.0 % (0/0/0)       61        0       8    1141
+C (no expiry)    provider-slow-to-commit             0     10.8 %      0.0 % (0/0/0)       61        0       8    2182
+D                provider-slow-to-commit             0     11.4 %      0.0 % (0/0/0)       61        0       9    1109
+E                provider-slow-to-commit             0     11.0 %      0.0 % (0/0/0)       61        0       9    1130
+F                provider-slow-to-commit             0      0.0 %      0.0 % (0/0/0)        0        0       9    2184
+G                provider-slow-to-commit             0     11.4 %      0.0 % (0/0/0)       57        0       8    2187
+A                slow-provider-p0.05                 0      5.0 %      0.0 % (0/0/0)       27        0       8    1104
+B                slow-provider-p0.05                 0      5.0 %      0.0 % (0/0/0)       27        0       8    1105
+C                slow-provider-p0.05                 0      5.0 %      0.0 % (0/0/0)       27        0       8    1109
+C (no expiry)    slow-provider-p0.05                 0      5.0 %      0.0 % (0/0/0)       27        0       8    1107
+D                slow-provider-p0.05                 0      5.2 %      0.0 % (0/0/0)       27        0       9    1102
+E                slow-provider-p0.05                 0      5.2 %      0.0 % (0/0/0)       27        0       9    1106
+F                slow-provider-p0.05                 0      0.0 %      0.0 % (0/0/0)        0        0       9    1107
+G                slow-provider-p0.05                 0      0.0 %      0.0 % (0/0/0)        0        0       8    1100
+A                slow-provider-p0.2                  0     20.0 %      0.0 % (0/0/0)      121        0       8    2264
+B                slow-provider-p0.2                  0     20.0 %      0.0 % (0/0/0)      121        0       8    2251
+C                slow-provider-p0.2                  0     19.8 %      0.0 % (0/0/0)      121        0       8    2273
+C (no expiry)    slow-provider-p0.2                  0     20.0 %      0.0 % (0/0/0)      121        0       8    2277
+D                slow-provider-p0.2                  0     19.8 %      0.0 % (0/0/0)      121        0       9    2279
+E                slow-provider-p0.2                  0     20.6 %      0.0 % (0/0/0)      121        0       9    2266
+F                slow-provider-p0.2                  0      0.0 %      0.0 % (0/0/0)        0        0      10    2271
+G                slow-provider-p0.2                  0      0.0 %      0.0 % (0/0/0)        0        0       8    1101
+A                concurrent-duplicates               0     30.8 %      0.0 % (0/0/0)        0      154      53     125
+B                concurrent-duplicates               0     30.8 %      0.0 % (0/0/0)        0      154      53     115
+C                concurrent-duplicates               0      0.0 %      0.0 % (0/0/0)        0        0      53     113
+C (no expiry)    concurrent-duplicates               0      0.0 %      0.0 % (0/0/0)        0        0      53     112
+D                concurrent-duplicates               0      0.0 %      0.0 % (0/0/0)        0        0      54     128
+E                concurrent-duplicates               0      0.0 %      0.0 % (0/0/0)        0        0      54     125
+F                concurrent-duplicates               0      0.0 %      0.0 % (0/0/0)        0        0      56     117
+G                concurrent-duplicates               0      0.0 %      0.0 % (0/0/0)        0        0      53     120
+A                lease-shorter-than-provider         0     20.0 %      0.0 % (0/0/0)        0        0       7    1278
+B                lease-shorter-than-provider         0     20.2 %      0.0 % (0/0/0)        0        0       8    1245
+C                lease-shorter-than-provider         0     20.8 %      0.0 % (0/0/0)      121        0       8    1259
+C (no expiry)    lease-shorter-than-provider         0      0.0 %      0.0 % (0/0/0)        0        0       8    1134
+D                lease-shorter-than-provider         0      0.0 %      0.0 % (0/0/0)        0        0       9     810
+E                lease-shorter-than-provider         0      0.0 %      0.0 % (0/0/0)        0        0       9     812
+F                lease-shorter-than-provider         0      0.0 %      0.0 % (0/0/0)        0        0       9    1287
+G                lease-shorter-than-provider         0      0.0 %      0.0 % (0/0/0)        0        0       9     600
+A                lease-0.75x-provider                0     19.6 %      0.0 % (0/0/0)        0        0       7    1262
+B                lease-0.75x-provider                0     20.2 %      0.0 % (0/0/0)        0        0       8    1250
+C                lease-0.75x-provider                0     20.2 %      0.0 % (0/0/0)      109        0       8    1578
+C (no expiry)    lease-0.75x-provider                0      0.0 %      0.0 % (0/0/0)        0        0       8    1134
+D                lease-0.75x-provider                0      0.0 %      0.0 % (0/0/0)        0        0       9     809
+E                lease-0.75x-provider                0      0.0 %      0.0 % (0/0/0)        0        0       9     810
+F                lease-0.75x-provider                0      0.0 %      0.0 % (0/0/0)        0        0       9    1545
+G                lease-0.75x-provider                0      0.0 %      0.0 % (0/0/0)        0        0       9     781
+A                lease-1.5x-provider                 0     20.6 %      0.0 % (0/0/0)        0        0       8    1252
+B                lease-1.5x-provider                 0     19.6 %      0.0 % (0/0/0)        0        0       8    1248
+C                lease-1.5x-provider                 0      0.0 %      0.0 % (0/0/0)        0        0       8    1132
+C (no expiry)    lease-1.5x-provider                 0      0.0 %      0.0 % (0/0/0)        0        0       9    1133
+D                lease-1.5x-provider                 0      0.0 %      0.0 % (0/0/0)        0        0       9     810
+E                lease-1.5x-provider                 0      0.0 %      0.0 % (0/0/0)        0        0       9     809
+F                lease-1.5x-provider                 0      0.0 %      0.0 % (0/0/0)        0        0       9    1133
+G                lease-1.5x-provider                 0      0.0 %      0.0 % (0/0/0)        0        0       8    1132
+
+wrote out/phase1-seed2.json

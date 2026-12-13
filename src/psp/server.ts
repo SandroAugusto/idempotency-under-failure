@@ -17,6 +17,8 @@
  * Without `honourKeys`, keys are
  * recorded and ignored. `respondDelayMs` delays the answer **after** the charge is
  * committed: the case where the provider charged and the caller timed out.
+ * `beforeCharge` is the opposite case, a request that has arrived and is not
+ * charged yet: the caller cannot tell the two apart, but a lookup can.
  *
  * `GET /charges?reference=…` answers `200 { chargeIds }`, oldest first: the
  * charges accepted for that reference, as a provider's search by metadata would.
@@ -55,6 +57,13 @@ export interface PspOptions {
     requestNumber: number,
     chargeId: string,
   ) => Promise<'respond' | 'break'>;
+  /**
+   * Test and fault control, awaited after the request is read and **before** the
+   * charge is made, with the request's position (1 for the first). While it is
+   * pending the request has reached the provider and nothing is committed: a
+   * lookup by reference does not find it, and it will still charge later.
+   */
+  readonly beforeCharge?: (requestNumber: number) => Promise<void>;
 }
 
 /** Drops and recreates the provider's schema. */
@@ -101,11 +110,12 @@ export function createPspServer(options: PspOptions): Server {
     typeof options.respondDelayMs === 'function'
       ? options.respondDelayMs(n)
       : (options.respondDelayMs ?? 0);
-  return createServer((request, response) => {
+  const running = new Set<Promise<void>>();
+  const server = createServer((request, response) => {
     received += 1;
     const position = received;
     const delayMs = delayFor(position);
-    void (async () => {
+    const handled = (async () => {
       try {
         const url = new URL(request.url ?? '/', 'http://psp');
         if (request.method === 'GET' && url.pathname === '/charges') {
@@ -124,6 +134,7 @@ export function createPspServer(options: PspOptions): Server {
         const amount = amountField(body);
         const reference = textField(body, 'reference');
         const key = body.idempotencyKey === undefined ? null : textField(body, 'idempotencyKey');
+        await options.beforeCharge?.(position);
         const chargeId = await charge(options, { amount, reference, key });
         if (delayMs > 0) {
           await new Promise((resolve) => setTimeout(resolve, delayMs));
@@ -156,7 +167,30 @@ export function createPspServer(options: PspOptions): Server {
         sendJson(response, 500, { error: 'internal' });
       }
     })();
+    running.add(handled);
+    void handled.finally(() => running.delete(handled));
   });
+  inFlight.set(server, running);
+  return server;
+}
+
+/** Requests still being handled, per server created by {@link createPspServer}. */
+const inFlight = new WeakMap<Server, Set<Promise<void>>>();
+
+/**
+ * Resolves once the provider is handling no request. A request outlives its
+ * connection: one the caller gave up on can still be waiting to charge
+ * (`beforeCharge`). The ledger must not be read before this, or a charge that
+ * commits a moment later is missed.
+ */
+export async function providerIdle(server: Server): Promise<void> {
+  const running = inFlight.get(server);
+  if (running === undefined) {
+    throw new TypeError('not a server created by createPspServer');
+  }
+  while (running.size > 0) {
+    await Promise.allSettled(running);
+  }
 }
 
 /** Charge ids accepted for `reference`, oldest first. */

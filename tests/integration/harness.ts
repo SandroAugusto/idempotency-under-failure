@@ -14,7 +14,12 @@ import type { Design } from '../../src/api/designs.ts';
 import { createApiServer } from '../../src/api/server.ts';
 import { CrashError } from '../../src/faults.ts';
 import type { Crash, CrashPoint } from '../../src/faults.ts';
-import { chargesPerReference, createPspServer, resetPspSchema } from '../../src/psp/server.ts';
+import {
+  chargesPerReference,
+  createPspServer,
+  providerIdle,
+  resetPspSchema,
+} from '../../src/psp/server.ts';
 
 export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://app:app@127.0.0.1:5432/app';
 
@@ -29,6 +34,8 @@ export interface HarnessOptions {
     requestNumber: number,
     chargeId: string,
   ) => Promise<'respond' | 'break'>;
+  /** See `PspOptions.beforeCharge`. */
+  readonly beforeProviderCharges?: (requestNumber: number) => Promise<void>;
   readonly providerTimeoutMs?: number;
   readonly reservationTtlMs?: number | null;
   /** Crash the first time this point is reached, and never again. */
@@ -46,6 +53,8 @@ export interface Harness {
    * test decides whether a key has outlived `keyRetentionMs` without waiting.
    */
   readonly ageProviderKeys: (ms: number) => Promise<void>;
+  /** Resolves once the provider is handling no request (see `providerIdle`). */
+  readonly providerIdle: () => Promise<void>;
   /** The API's payment rows for a key: id, status, charge id. */
   readonly paymentRows: (
     key: string,
@@ -72,6 +81,9 @@ export async function startHarness(options: HarnessOptions): Promise<Harness> {
     honourKeys: options.honourKeys ?? false,
     ...(options.keyRetentionMs === undefined ? {} : { keyRetentionMs: options.keyRetentionMs }),
     ...(options.providerDelayMs === undefined ? {} : { respondDelayMs: options.providerDelayMs }),
+    ...(options.beforeProviderCharges === undefined
+      ? {}
+      : { beforeCharge: options.beforeProviderCharges }),
     ...(options.beforeProviderResponds === undefined
       ? {}
       : { beforeRespond: options.beforeProviderResponds }),
@@ -129,6 +141,7 @@ export async function startHarness(options: HarnessOptions): Promise<Harness> {
         [ms / 1000],
       );
     },
+    providerIdle: () => providerIdle(psp),
     paymentRows: async (key) =>
       (
         await pspPool.query<{ id: string; status: string; charge_id: string | null }>(

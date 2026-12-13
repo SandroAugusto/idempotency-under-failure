@@ -85,9 +85,12 @@ service. Two consequences shape every change and every review:
   (`psp.charges`, `chargesPerReference`), never from what the API recorded or
   answered. Flag a test or runner that asserts on API responses alone when the
   claim is about charges.
-- The provider fake commits a charge before any delay, hook or broken response.
-  Flag a change that lets a fault fire before the commit while the test still
-  claims "the provider charged".
+- The provider fake commits a charge before `respondDelayMs`, `beforeRespond` or a
+  broken response: those faults mean "charged, and the caller does not know".
+  The one hook that runs before the commit is `beforeCharge`, for the opposite
+  claim, "arrived, not charged yet". Flag a fault that fires before the commit
+  while the test or the README still claims the provider had charged, and a
+  ledger read that does not wait for `providerIdle`.
 - Every rate is over all logical requests of a run, including those that ended
   with no charge. Flag a denominator that drops stranded or failed requests.
 - The API and the provider fake use separate connection pools. Flag code that
