@@ -61,6 +61,40 @@ describe('scenarioFor', () => {
     }
   });
 
+  // A sweep only says something if the swept setting is the one thing that changes.
+  it('changes only the swept setting in each sweep', () => {
+    const base = (fault: string) => scenarioFor(variant('C'), fault, options);
+    const without = (fault: string, drop: (s: ReturnType<typeof base>) => object) => {
+      const s = base(fault);
+      return { ...s, fault: '', ...drop(s) };
+    };
+    for (const p of ['0.05', '0.2']) {
+      const noSlowP = (s: ReturnType<typeof base>) => ({
+        provider: { ...s.provider, slow: { ...s.provider.slow, probability: 0 } },
+      });
+      expect(without(`slow-provider-p${p}`, noSlowP)).toEqual(without('slow-provider', noSlowP));
+      expect(base(`slow-provider-p${p}`).provider.slow?.probability).toBe(Number(p));
+      const noCrashP = (s: ReturnType<typeof base>) => ({
+        crash: s.crash === undefined ? undefined : { ...s.crash, probability: 0 },
+      });
+      expect(without(`crash-after-charge-p${p}`, noCrashP)).toEqual(
+        without('crash-after-charge', noCrashP),
+      );
+      expect(base(`crash-after-charge-p${p}`).crash?.probability).toBe(Number(p));
+    }
+    const noTtl = (s: ReturnType<typeof base>) => ({ api: { ...s.api, reservationTtlMs: 0 } });
+    for (const [fault, ttl] of [
+      ['lease-0.75x-provider', 600],
+      ['lease-1.5x-provider', 1_200],
+    ] as const) {
+      expect(without(fault, noTtl)).toEqual(without('lease-shorter-than-provider', noTtl));
+      expect(base(fault).api.reservationTtlMs).toBe(ttl);
+      expect(ttl / (base(fault).provider.slow?.delayMs ?? NaN)).toBeCloseTo(
+        Number(fault.split('x')[0]?.replace('lease-', '')),
+      );
+    }
+  });
+
   it('refuses an unknown fault', () => {
     expect(() => scenarioFor(variant('A'), 'meteor', options)).toThrow(/unknown fault/);
   });

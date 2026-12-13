@@ -56,6 +56,17 @@ export const FAULTS: Readonly<Record<string, FaultSettings>> = {
     provider: { baseDelayMs: 5 },
     crash: { point: 'after_charge', probability: 0.1 },
   },
+  /** crash-after-charge at a lower and a higher probability, for the same reason. */
+  'crash-after-charge-p0.05': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: { baseDelayMs: 5 },
+    crash: { point: 'after_charge', probability: 0.05 },
+  },
+  'crash-after-charge-p0.2': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: { baseDelayMs: 5 },
+    crash: { point: 'after_charge', probability: 0.2 },
+  },
   'crash-after-record': {
     duplicates: { probability: 0, copies: 1 },
     provider: { baseDelayMs: 5 },
@@ -92,6 +103,19 @@ export const FAULTS: Readonly<Record<string, FaultSettings>> = {
       slow: { probability: 0.1, delayMs: 1_500, beforeCommit: true },
     },
   },
+  /**
+   * The same fault at a lower and a higher probability. A design that charges
+   * twice under it should do so at a rate that follows the probability; a design
+   * that is safe should stay at zero whatever it is.
+   */
+  'slow-provider-p0.05': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: { baseDelayMs: 5, slow: { probability: 0.05, delayMs: 1_500 } },
+  },
+  'slow-provider-p0.2': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: { baseDelayMs: 5, slow: { probability: 0.2, delayMs: 1_500 } },
+  },
   /** Three in ten requests start as three concurrent copies. */
   'concurrent-duplicates': {
     duplicates: { probability: 0.3, copies: 3 },
@@ -106,6 +130,23 @@ export const FAULTS: Readonly<Record<string, FaultSettings>> = {
     duplicates: { probability: 0, copies: 1 },
     provider: { baseDelayMs: 5, slow: { probability: 0.2, delayMs: 800 } },
     api: { providerTimeoutMs: 3_000, reservationTtlMs: 300 },
+    client: { attemptTimeoutMs: 500 },
+  },
+  /**
+   * The same fault with the lease at 0.75 and 1.5 times the slow provider's
+   * 800 ms (the fault above is 0.375). Below 1 a retry can take the reservation
+   * over while the first attempt is still charging; above 1 it cannot.
+   */
+  'lease-0.75x-provider': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: { baseDelayMs: 5, slow: { probability: 0.2, delayMs: 800 } },
+    api: { providerTimeoutMs: 3_000, reservationTtlMs: 600 },
+    client: { attemptTimeoutMs: 500 },
+  },
+  'lease-1.5x-provider': {
+    duplicates: { probability: 0, copies: 1 },
+    provider: { baseDelayMs: 5, slow: { probability: 0.2, delayMs: 800 } },
+    api: { providerTimeoutMs: 3_000, reservationTtlMs: 1_200 },
     client: { attemptTimeoutMs: 500 },
   },
 };

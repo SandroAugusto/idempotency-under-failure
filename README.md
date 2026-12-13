@@ -184,7 +184,9 @@ Recorded as they turn up, before the full runs.
 - **The provider fake answers lookups from the same database it writes to.** A real
   provider's search can lag its writes, which widens G's window (prediction 10).
 - **Rates depend on the fault probabilities chosen.** The fault runner reports them
-  as functions of those probabilities, not as frequencies to expect in production.
+  as functions of those probabilities, not as frequencies to expect in production:
+  the slow provider and the crash after the charge also run at 5 % and 20 %, and
+  the lease against the slow provider at 0.375, 0.75 and 1.5 times its delay.
   The robust result is the mechanism: which design can produce a duplicate, and
   under which fault.
 
@@ -283,6 +285,7 @@ docker compose up -d --wait   # Postgres, Kafka (KRaft, single node), Toxiproxy
 pnpm check                    # typecheck, lint, format, unit tests
 pnpm test:integration         # needs the services above
 pnpm experiment               # the phase 1 matrix; --requests, --seed, --only VARIANT,FAULT
+pnpm summary                  # median and range across the seeds in results/
 ```
 
 `pnpm experiment` runs every design variant under every fault in
@@ -292,9 +295,11 @@ crash points and restarted on the same port; a kill takes down every request in
 flight, at whatever step it was, as a real crash does. Every random choice
 (crash draws, slow provider answers, which requests are duplicated, backoff
 jitter) comes from the seed, so a run's choices can be repeated; its timing
-cannot. Published numbers come from the `Experiment` workflow, on a clean runner
-with Postgres 17: it commits the full report of each run to `results/`
-(`phase1-seed<seed>.json`, and the table it printed as `.txt`).
+cannot. Published numbers come from the `Experiment` workflow, on clean runners
+with Postgres 17. It runs the matrix once per seed, in parallel, and commits the
+full report of each run to `results/` (`phase1-seed<seed>.json`, and the table it
+printed as `.txt`), with a summary of all of them (`phase1-summary.md` and
+`.json`): for each cell, the median across seeds and the lowest and highest seed.
 
 The Kafka client is
 [`@confluentinc/kafka-javascript`](https://github.com/confluentinc/confluent-kafka-javascript),
