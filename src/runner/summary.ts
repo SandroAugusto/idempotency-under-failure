@@ -96,7 +96,10 @@ const pct = (x: number) => (100 * x).toFixed(1);
 
 /** "10.6 (9.8–11.4)", or "0.0 (< 0.1)" when no seed saw a case. */
 export function formatRate(rate: RateSummary): string {
-  if (rate.zeroUpperBound !== null) return `0.0 (< ${(100 * rate.zeroUpperBound).toFixed(1)})`;
+  // An upper bound is rounded up: rounding 0.12 % to "< 0.1" would claim more than the data allows.
+  if (rate.zeroUpperBound !== null) {
+    return `0.0 (< ${(Math.ceil(1000 * rate.zeroUpperBound) / 10).toFixed(1)})`;
+  }
   return `${pct(rate.median)} (${pct(rate.min)}–${pct(rate.max)})`;
 }
 

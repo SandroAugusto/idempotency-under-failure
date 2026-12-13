@@ -79,7 +79,8 @@ describe('formatting', () => {
     expect(formatRate({ median: 0.106, min: 0.098, max: 0.114, zeroUpperBound: null })).toBe(
       '10.6 (9.8–11.4)',
     );
-    expect(formatRate({ median: 0, min: 0, max: 0, zeroUpperBound: 0.0012 })).toBe('0.0 (< 0.1)');
+    expect(formatRate({ median: 0, min: 0, max: 0, zeroUpperBound: 0.0012 })).toBe('0.0 (< 0.2)');
+    expect(formatRate({ median: 0, min: 0, max: 0, zeroUpperBound: 0.006 })).toBe('0.0 (< 0.6)');
   });
 
   it('puts faults in rows and variants in columns', () => {
