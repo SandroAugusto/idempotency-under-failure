@@ -1,6 +1,6 @@
 # Runs the phase 1 matrix on a clean runner (Postgres 17 from compose.yaml) and
-# uploads the full report. Manual only: a run takes several minutes and its
-# numbers are the experiment's output, not a check.
+# commits the full report to results/. Manual only: a run takes several minutes
+# and its numbers are the experiment's output, not a check.
 name: Experiment
 
 on:
@@ -13,14 +13,31 @@ on:
         description: Seed for every random choice
         default: '1'
 
+# Read-only by default. Only the `commit` job, which runs no project code, gets a
+# token that can push.
 permissions:
   contents: read
+
+concurrency:
+  group: experiment
+  cancel-in-progress: false
 
 jobs:
   phase1:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # Inputs reach shell steps through env vars, never by direct interpolation into scripts.
+    env:
+      REQUESTS: ${{ inputs.requests }}
+      SEED: ${{ inputs.seed }}
     steps:
+      # Both become part of a file name and of the runner's arguments.
+      - name: Validate inputs
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$REQUESTS" =~ ^[1-9][0-9]*$ ]] || fail "requests must be a positive integer"
+          [[ "$SEED" =~ ^[0-9]+$ ]] || fail "seed must be a non-negative integer"
+
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -29,15 +46,45 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: docker compose up -d --wait --wait-timeout 180 postgres
-      - run: >-
-          pnpm experiment
-          --requests "${{ inputs.requests }}"
-          --seed "${{ inputs.seed }}"
-          --out "results/phase1-seed${{ inputs.seed }}.json"
-          | tee "results-phase1-seed${{ inputs.seed }}.txt"
+      - name: Run the phase 1 matrix
+        run: |
+          set -o pipefail
+          pnpm experiment --requests "$REQUESTS" --seed "$SEED" --out "results/phase1-seed$SEED.json" \
+            | tee "results/phase1-seed$SEED.txt"
+
       - uses: actions/upload-artifact@v4
         with:
           name: phase1-seed${{ inputs.seed }}
           path: |
             results/phase1-seed${{ inputs.seed }}.json
-            results-phase1-seed${{ inputs.seed }}.txt
+            results/phase1-seed${{ inputs.seed }}.txt
+
+  # Separate job: project code and its dependencies ran above with a read-only
+  # token; this one has the write token and executes nothing but git.
+  commit:
+    name: Commit results
+    needs: phase1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      REQUESTS: ${{ inputs.requests }}
+      SEED: ${{ inputs.seed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: phase1-seed${{ inputs.seed }}
+          path: results
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add phase 1 results (seed $SEED, $REQUESTS requests) [skip ci]"
+          git pull --rebase --autostash
+          git push

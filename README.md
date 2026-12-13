@@ -198,7 +198,7 @@ flight, at whatever step it was, as a real crash does. Every random choice
 (crash draws, slow provider answers, which requests are duplicated, backoff
 jitter) comes from the seed, so a run's choices can be repeated; its timing
 cannot. Published numbers come from the `Experiment` workflow, on a clean runner
-with Postgres 17.
+with Postgres 17, which commits each run's report to `results/`.
 
 The Kafka client is
 [`@confluentinc/kafka-javascript`](https://github.com/confluentinc/confluent-kafka-javascript),
