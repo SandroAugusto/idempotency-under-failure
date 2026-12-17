@@ -208,6 +208,10 @@ Added on 2026-12-16, before Phase 2 implementation or runs:
     committed before the charge can therefore lose the charge.
     _Certain for the stated boundaries._
 
+    _Note (2026-12-16): written before the design names were fixed. Its first
+    boundary (the API's database write, then publish) is DW; its second (offset
+    committed before the charge) is K1._
+
 13. **Zombie consumer against K2–K5.** A consumer can lose its partition
     while an external charge is still in flight. Session timeout detects lost
     heartbeats; max poll interval bounds time between polls even if heartbeats
@@ -233,6 +237,17 @@ Added on 2026-12-16, before Phase 2 implementation or runs:
     publish twice if it crashes after sending and before marking the row.
     _Certain for the scope of producer deduplication; likely for the observed
     retry, which depends on the cut and timeout._
+
+15. **Consumer crash after charge, before offset commit.**
+    K1: one charge. The offset was committed before the charge, so the record is
+    not redelivered.
+    K2: duplicate charge on redelivery.
+    K3: duplicate charge on redelivery. Kafka aborts the transaction, but the
+    external charge persists.
+    K4: duplicate charge. The PostgreSQL transaction rolls back, allowing the
+    replay to charge again.
+    K5: one charge, provided the provider retains the idempotency key.
+    _Certain for the stated interleavings; frequency depends on fault injection._
 
 ## Findings so far
 
@@ -457,7 +472,7 @@ native binary is never installed.
 - [x] Fault runner: subprocess API with real `SIGKILL` and restart, seeded faults, metrics.
 - [x] Phase 1 results from the `Experiment` workflow: five seeds, nine faults, three sweeps.
 - [ ] Phase 1 gaps: more than one concurrency level and retry policy.
-- [x] Phase 2 design and predictions (12–14).
+- [x] Phase 2 design and predictions (12–15).
 - [ ] Phase 2: producers DW and OB, consumers K1–K5, Kafka faults, mechanism tests.
 - [ ] Phase 2 results.
 - [ ] Write-up.
