@@ -82,9 +82,9 @@ _Consumer series_ (producer fixed at OB):
 | K4  | Deduplication in the consumer's own Postgres transaction: insert the request key under a unique constraint, charge, record the charge and commit, then commit the offset   |
 | K5  | K4, plus the request key forwarded to the provider as its idempotency key                                                                                                  |
 
-Every consumer is at least once towards the provider in one respect: after an
-ambiguous provider failure it does not commit the offset, so the message is
-delivered again. The topic has several partitions and two consumer instances in
+After an ambiguous provider failure, K2–K5 do not commit the offset, so the
+message is delivered again. K1 has already committed it before the call, so the
+message is not retried: one charge or none, never two from that path. The topic has several partitions and two consumer instances in
 one group, so a partition can change owners during a run.
 
 **Faults.** Client timeout with retry; concurrent duplicates of one request;
@@ -137,8 +137,11 @@ requests of a run, including those that ended with no charge at all.
 
 In phase 2 the client gets a `202`, not a `201`, and the charge happens later, so
 two definitions change for that phase only. After the client is done, the run
-drains (outbox empty and consumer lag zero, or a stated timeout) before the ledger
-is read.
+drains before the ledger is read: the outbox is empty and consumer lag is zero (or
+a stated timeout passes), then the relay and every consumer stop taking new work,
+including a stalled one, and the ledger is read only after the provider is idle
+(`providerIdle`). Empty queues alone are not a drain: K1 commits before charging,
+and a consumer that lost its partition can still be charging.
 
 - **Liveness (phase 2):** share of requests with no provider charge after the
   drain (lost). It replaces "no `201` by the end of the retry budget".
