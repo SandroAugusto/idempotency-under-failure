@@ -12,10 +12,19 @@
 export const CRASH_POINTS = [
   /** After the idempotency key is reserved (or locked), before the provider call. */
   'after_reserve',
-  /** After the provider accepted the charge, before the result is recorded. */
+  /**
+   * After the provider accepted the charge, before the result is recorded. In
+   * phase 2's consumers: before the charge is recorded and the offset committed.
+   */
   'after_charge',
   /** After the result is recorded, before the response is sent. */
   'after_record',
+  /** Phase 2, DW: after the request is committed, before it is published. */
+  'after_commit',
+  /** Phase 2, relay: after a row is published, before it is marked sent. */
+  'after_publish',
+  /** Phase 2, K1: after the offset is committed, before the provider call. */
+  'after_offset_commit',
 ] as const;
 
 export type CrashPoint = (typeof CRASH_POINTS)[number];
