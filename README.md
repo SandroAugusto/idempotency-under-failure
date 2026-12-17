@@ -50,11 +50,42 @@ B, and B, D and E lose the binding when a provider call fails. The experiment
 always sends the same payload for every attempt of a logical request, so the
 measured rates do not depend on this.
 
-**Phase 2 — Kafka.** The API records the request and a consumer charges the
-provider. Designs: dual write (commit, then publish) versus transactional outbox;
-consumer committing offsets before or after processing; Kafka transactions with
-`sendOffsets`; deduplication in the consumer's own Postgres transaction; key
-forwarded to the provider.
+**Phase 2 — Kafka.** The API records the request and answers `202`; a consumer
+charges the provider. Kafka sits between accepting a payment and charging it, which
+is what buys a real system its availability (the provider can be down while
+requests are still accepted) and its decoupling. Those benefits are not measured
+here. This phase only counts what the extra hops cost in duplicate and lost charges.
+
+The API side is fixed for the whole phase: the request key is inserted under a
+unique constraint (C's reservation, with no provider call), so a client retry
+never creates a second logical request and the HTTP layer does not move the
+results. The payment is published to one topic, keyed by the request key, so all
+messages for one request land in the same partition.
+
+Producer and consumer are varied one at a time, never as a cross product, so that
+every duplicate or loss in a series has one possible source.
+
+_Producer series_ (consumer fixed at K5):
+
+| Id  | Design                                                                                                                                                                           |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DW  | Dual write: commit the request, then publish. A retry of a request already recorded answers `202` and does not publish again, because the record is what the API deduplicates on |
+| OB  | Transactional outbox: the request and an outbox row are committed in one transaction; a separate relay process publishes pending rows and then marks them sent                   |
+
+_Consumer series_ (producer fixed at OB):
+
+| Id  | Design                                                                                                                                                                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1  | Commit the offset, then charge (at most once)                                                                                                                              |
+| K2  | Charge, then commit the offset, no deduplication (at least once)                                                                                                           |
+| K3  | K2, with the offset committed through a Kafka transaction (`sendOffsetsToTransaction`) together with a record on a results topic; the charge stays outside the transaction |
+| K4  | Deduplication in the consumer's own Postgres transaction: insert the request key under a unique constraint, charge, record the charge and commit, then commit the offset   |
+| K5  | K4, plus the request key forwarded to the provider as its idempotency key                                                                                                  |
+
+Every consumer is at least once towards the provider in one respect: after an
+ambiguous provider failure it does not commit the offset, so the message is
+delivered again. The topic has several partitions and two consumer instances in
+one group, so a partition can change owners during a run.
 
 **Faults.** Client timeout with retry; concurrent duplicates of one request;
 process killed (`SIGKILL`) at chosen points (after the charge, before recording;
@@ -64,6 +95,20 @@ rebalance during processing; a provider that forgets idempotency keys after a
 retention period; a provider request that is slow to _start_ charging, so that a
 retry finds nothing yet. Crash points are explicit in the code and selected by
 configuration, so every run can be reproduced.
+
+Phase 2 adds, each at a named crash point or through Toxiproxy:
+
+- **API killed after the commit, before publishing** (DW).
+- **Relay killed after publishing, before marking the outbox row** (OB).
+- **Consumer killed after the charge, before the offset commit** (and, in K4 and
+  K5, before its Postgres transaction commits).
+- **Consumer killed after the offset commit, before the charge** (separates K1).
+- **Zombie consumer:** a consumer stalls in the middle of a charge for longer than
+  `max.poll.interval.ms`, the group gives its partition to the other instance, and
+  the stalled one then finishes its charge. It is phase 1's lease shorter than the
+  provider, with the group coordinator in place of the lease.
+- **Connection between the relay and Kafka cut after a send**, with the idempotent
+  producer (`enable.idempotence`) on and off.
 
 In phase 1 the only network between the API and the provider is one HTTP call,
 and its faults are injected at the provider fake itself: an answer delayed
@@ -89,6 +134,18 @@ requests of a run, including those that ended with no charge at all.
   charge id than an earlier `201` for the same request.
 - **Latency** (p50, p99) of the first `201` per request, which some designs pay
   for the guarantee.
+
+In phase 2 the client gets a `202`, not a `201`, and the charge happens later, so
+two definitions change for that phase only. After the client is done, the run
+drains (outbox empty and consumer lag zero, or a stated timeout) before the ledger
+is read.
+
+- **Liveness (phase 2):** share of requests with no provider charge after the
+  drain (lost). It replaces "no `201` by the end of the retry budget".
+- **Latency (phase 2)** (p50, p99): from the first `202` to the provider's charge.
+
+Safety and ledger consistency keep their definitions; replay consistency applies
+to the `202` answers (the same request must keep one payment id).
 
 The client's retry policy (attempts, backoff, timeout) and the provider's key
 retention (forever, in the fake) are stated with each run, since every rate
@@ -215,6 +272,8 @@ Recorded as they turn up, before the full runs.
 
 ## Limits of the setup
 
+- **One partition count and two consumers per group.** Rebalances are induced by a
+  stalled consumer, not by scaling or deploys; the mechanism is the same.
 - **Kafka is a single KRaft node.** Enough for the outbox, offset commits,
   rebalances and transactions; it cannot show leader elections, lost replicas or
   `acks` settings, which change what "published" means.
@@ -395,7 +454,9 @@ native binary is never installed.
 - [x] Fault runner: subprocess API with real `SIGKILL` and restart, seeded faults, metrics.
 - [x] Phase 1 results from the `Experiment` workflow: five seeds, nine faults, three sweeps.
 - [ ] Phase 1 gaps: more than one concurrency level and retry policy.
-- [ ] Phase 2: outbox, consumer designs, Kafka faults, results.
+- [x] Phase 2 design and predictions (12–14).
+- [ ] Phase 2: producers DW and OB, consumers K1–K5, Kafka faults, mechanism tests.
+- [ ] Phase 2 results.
 - [ ] Write-up.
 
 ## License
