@@ -137,6 +137,43 @@ Added on 2026-11-27, with design G and before its code:
     key, even with everything else working; G does not depend on key retention.
     _Certain for the mechanism._
 
+Added on 2026-12-16, before Phase 2 implementation or runs:
+
+12. **K1, crash after commit.** If the committed operation is the API's
+    database write in a dual write, a crash before publishing leaves a durable
+    request with no Kafka event and no charge unless recovery republishes it.
+    With an outbox row committed in the same transaction, the relay can publish
+    after recovery. If the commit is instead the consumer offset, a crash
+    after that commit will not cause normal redelivery of that record. An offset
+    committed before the charge can therefore lose the charge.
+    _Certain for the stated boundaries._
+
+13. **Zombie consumer against K2–K5.** A consumer can lose its partition
+    while an external charge is still in flight. Session timeout detects lost
+    heartbeats; max poll interval bounds time between polls even if heartbeats
+    continue. The new owner can replay an uncommitted record while the old
+    worker still completes its charge. A stale offset commit may be rejected
+    without undoing the charge. Plain process-then-commit can charge twice.
+    Kafka transactions with a stable transactional.id fence an older producer
+    epoch and atomically commit Kafka output and offsets; read_committed hides
+    aborted output. They do not fence an external payment. A database
+    deduplication record protects only effects atomic with that record, or
+    effects protected separately at the provider. A stable provider key
+    prevents duplicate charges within the provider's retention window.
+    _Certain for these mechanisms; likely that the injected interleaving
+    exposes the unprotected variants. Exact K2–K5 outcomes depend on their
+    design boundaries._
+
+14. **Idempotent producer under a network cut.** If the broker appended a
+    batch but its acknowledgement is lost, a retry by the same idempotent
+    producer with the same producer ID, epoch and sequence is deduplicated.
+    If the cut lasts beyond the delivery timeout, the caller may still see an
+    ambiguous failure. Resending the logical event as a new send or from a
+    restarted producer can create another record. An outbox relay can likewise
+    publish twice if it crashes after sending and before marking the row.
+    _Certain for the scope of producer deduplication; likely for the observed
+    retry, which depends on the cut and timeout._
+
 ## Findings so far
 
 Recorded as they turn up, before the full runs.
