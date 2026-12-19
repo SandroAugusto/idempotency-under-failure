@@ -67,17 +67,33 @@ export interface Publisher {
   readonly close: () => Promise<void>;
 }
 
+export interface PublisherTimeouts {
+  /** librdkafka `request.timeout.ms`: how long one produce request waits for its ack. */
+  readonly requestMs?: number;
+  /** librdkafka `message.timeout.ms` (delivery timeout): how long a send may take, retries included. */
+  readonly deliveryMs?: number;
+}
+
 /**
  * A producer of payment messages. `idempotent` is the producer's own
  * deduplication of its retries within one session (README, prediction 14); it
- * does nothing for a message the application sends twice.
+ * does nothing for a message the application sends twice. `timeouts` default to
+ * librdkafka's; the network-cut tests shorten them.
  */
 export async function startPublisher(
   kafka: KafkaJS.Kafka,
   topic: string,
   idempotent: boolean,
+  timeouts: PublisherTimeouts = {},
 ): Promise<Publisher> {
-  const producer = kafka.producer({ kafkaJS: { idempotent, acks: -1 } });
+  const producer = kafka.producer({
+    kafkaJS: {
+      idempotent,
+      acks: -1,
+      ...(timeouts.requestMs === undefined ? {} : { timeout: timeouts.requestMs }),
+    },
+    ...(timeouts.deliveryMs === undefined ? {} : { 'message.timeout.ms': timeouts.deliveryMs }),
+  });
   await producer.connect();
   return {
     publish: async (message) => {
