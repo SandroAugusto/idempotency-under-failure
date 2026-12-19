@@ -123,8 +123,8 @@ export async function handlersDrained(server: Server): Promise<void> {
  * charge) is one outcome, {@link ProviderError}: the charge may or may not have
  * happened, and only the provider knows.
  */
-async function chargeProvider(
-  options: ApiOptions,
+export async function chargeProvider(
+  options: Pick<ApiOptions, 'providerUrl' | 'providerTimeoutMs'>,
   request: PaymentRequest,
   forwardKey: boolean,
 ): Promise<string> {
