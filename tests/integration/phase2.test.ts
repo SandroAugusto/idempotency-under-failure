@@ -1,8 +1,8 @@
 /**
  * Mechanism tests for phase 2 (README, predictions 6, 7, 12, 13, 14 and 15): one
  * deterministic fault per test, charges counted in the provider's own table
- * after the drain. How often each failure happens under random faults is for the
- * fault runner.
+ * after the drain, and K3's committed output read from the results topic. How
+ * often each failure happens under random faults is for the fault runner.
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -73,6 +73,9 @@ describe('consumers, producer fixed at OB', () => {
       await payUntilAccepted(h, 'k-1', 'ref-1');
       await h.drain();
       expect((await h.charges()).get('ref-1')).toBe(afterCharge[consumer]);
+      // K3 charges as K2 does; what its transaction adds is Kafka output committed
+      // with the offset: exactly one result, from the delivery that committed.
+      expect(await h.committedResults()).toHaveLength(consumer === 'K3' ? 1 : 0);
     },
   );
 
@@ -140,6 +143,10 @@ describe('zombie consumer (prediction 13)', () => {
       release();
       await h.drain();
       expect((await h.charges()).get('ref-1')).toBe(zombie[consumer]);
+      // Both instances charge, but only the new owner's transaction commits: the
+      // stalled one is out of the group generation, so its offsets are rejected
+      // and its result is aborted with them.
+      expect(await h.committedResults()).toHaveLength(consumer === 'K3' ? 1 : 0);
     },
     90_000,
   );

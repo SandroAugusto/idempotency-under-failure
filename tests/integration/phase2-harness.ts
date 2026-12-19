@@ -79,6 +79,11 @@ export interface Phase2Harness {
    */
   readonly drain: () => Promise<void>;
   readonly charges: () => Promise<Map<string, number>>;
+  /**
+   * Charge ids on the results topic that a read_committed consumer sees (K3's
+   * output; empty for the other designs). Call after `drain`.
+   */
+  readonly committedResults: () => Promise<string[]>;
   readonly close: () => Promise<void>;
 }
 
@@ -247,6 +252,7 @@ export async function startPhase2(options: Phase2Options): Promise<Phase2Harness
       await providerIdle(psp);
     },
     charges: () => chargesPerReference(pspPool),
+    committedResults: () => readCommittedResults(kafka, topics.results),
     close: async () => {
       await stopAll();
       await publisher.close();
@@ -255,6 +261,54 @@ export async function startPhase2(options: Phase2Options): Promise<Phase2Harness
       await deleteTopics(kafka, topics).catch(() => undefined);
     },
   };
+}
+
+/**
+ * Writes a committed sentinel to `topic` and reads it from the beginning with a
+ * read_committed consumer until the sentinel arrives. Reaching it proves every
+ * committed record before it was read and every aborted one skipped, not merely
+ * still in flight.
+ */
+async function readCommittedResults(kafka: KafkaJS.Kafka, topic: string): Promise<string[]> {
+  const sentinel = `sentinel-${randomUUID()}`;
+  const producer = kafka.producer({ kafkaJS: { idempotent: true, acks: -1 } });
+  await producer.connect();
+  try {
+    await producer.send({ topic, messages: [{ key: sentinel, value: sentinel }] });
+  } finally {
+    await producer.disconnect();
+  }
+  const consumer = kafka.consumer({
+    kafkaJS: { groupId: `results-${randomUUID()}`, fromBeginning: true, readUncommitted: false },
+  });
+  await consumer.connect();
+  await consumer.subscribe({ topic });
+  const chargeIds: string[] = [];
+  const done = new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`timed out reading ${topic} with ${JSON.stringify(chargeIds)}`));
+    }, 30_000);
+    void consumer.run({
+      eachMessage: ({ message }) => {
+        if (message.key?.toString() === sentinel) {
+          clearTimeout(timer);
+          resolve();
+        } else {
+          const { chargeId } = JSON.parse(message.value?.toString() ?? '{}') as {
+            chargeId?: string;
+          };
+          chargeIds.push(chargeId ?? '');
+        }
+        return Promise.resolve();
+      },
+    });
+  });
+  try {
+    await done;
+    return chargeIds;
+  } finally {
+    await consumer.disconnect();
+  }
 }
 
 async function listen(server: Server): Promise<string> {
